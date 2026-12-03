@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Purple team - Threat modeling</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/plugin/highlight/monokai.css">
+
+  <style>
+    /* Même système visuel que 01-presentation-instructeur-cybersecurite.html */
+    :root {
+      --r-background-color: #12151c;
+      --r-main-color: #dfe3ea;
+      --r-heading-color: #ffffff;
+      --r-link-color: #7dd3fc;
+      --r-main-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --r-heading-font: var(--r-main-font);
+      --r-heading-text-transform: none;
+      --r-heading1-size: 2.4em;
+      --r-heading2-size: 1.5em;
+
+      --amber: #ffb020;
+      --sky: #7dd3fc;
+      --red: #f87171;
+      --surface: #1a1f2b;
+      --line: #262c3a;
+      --muted: #8b93a3;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    .reveal section { text-align: left; }
+    .reveal h1, .reveal h2, .reveal h3 { text-align: left; letter-spacing: -0.02em; line-height: 1.15; }
+    .reveal p, .reveal li { line-height: 1.45; }
+    .reveal strong { color: #fff; }
+    .reveal code { font-family: var(--mono); color: var(--sky); }
+
+    .eyebrow {
+      font-family: var(--mono); font-size: 0.42em; letter-spacing: 0.08em; color: var(--muted);
+      text-transform: uppercase; margin: 0 0 0.6em 0; display: flex; align-items: center; gap: 0.7em;
+    }
+    .eyebrow::before { content: ""; width: 0.5em; height: 0.5em; background: var(--amber); display: inline-block; flex: 0 0 auto; }
+    .eyebrow em { font-style: normal; color: var(--amber); }
+
+    .lead { font-size: 1.1em; color: #fff; max-width: 85%; }
+    .muted { color: var(--muted); }
+    .rule { height: 2px; background: var(--amber); width: 3.5em; margin: 0.8em 0 1em; }
+
+    .cols { display: grid; gap: 1.6rem; }
+    .c2 { grid-template-columns: 1fr 1fr; }
+    .c3 { grid-template-columns: repeat(3, 1fr); }
+    .c-side { grid-template-columns: 1.15fr 1fr; align-items: center; }
+
+    .card { background: var(--surface); border-left: 3px solid var(--amber); padding: 0.9rem 1.1rem; font-size: 0.7em; }
+    .card h4 { margin: 0 0 0.35em; color: #fff; font-size: 1.05em; }
+    .card p { margin: 0; color: var(--muted); }
+    .card.sky { border-color: var(--sky); }
+    .card.red { border-color: var(--red); }
+
+    .reveal .tl { list-style: none; margin: 0; padding: 0; font-size: 0.76em; display: grid; grid-template-columns: minmax(4.5em, max-content) 1fr; column-gap: 1.2rem; }
+    .tl li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 0.55em 0; border-top: 1px solid var(--line); }
+    .tl li:last-child { border-bottom: 1px solid var(--line); }
+    .tl .year { font-family: var(--mono); color: var(--sky); font-size: 0.9em; padding-top: 0.2em; white-space: nowrap; }
+    .tl .what { color: #fff; }
+    .tl .where { color: var(--muted); font-size: 0.85em; display: block; }
+
+    /* Tableaux sobres, chiffres et identifiants en mono */
+    .tbl { border-collapse: collapse; font-size: 0.55em; width: 100%; }
+    .tbl th { text-align: left; color: var(--muted); font-weight: 500; font-family: var(--mono); font-size: 0.85em;
+              text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #3a4358; padding: 0.45em 0.7em; }
+    .tbl td { border-bottom: 1px solid var(--line); padding: 0.5em 0.7em; vertical-align: top; }
+    .tbl td code { font-size: 0.95em; }
+    .tbl .bad { color: var(--red); }
+    .tbl .sev-low { color: #86efac; }
+    .tbl .sev-med { color: #fde047; }
+    .tbl .sev-high { color: #fb923c; }
+    .tbl .ok { color: #86efac; }
+
+    .reveal pre { width: 100%; font-size: 0.5em; box-shadow: none; margin: 0.4em 0; }
+    .reveal pre code { max-height: 460px; padding: 0.8em 1em; background: #0b0d12; border: 1px solid var(--line); }
+    .reveal .speaker-notes :not(pre) > code { color: inherit; background: rgba(127,127,127,0.18); padding: 0.05em 0.3em; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; word-break: break-word; }
+    .reveal .speaker-notes pre { font-size: 0.75em; box-sizing: border-box; }
+    .reveal .speaker-notes pre code { max-height: none; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    .big { font-family: var(--mono); font-size: 2.2em; color: var(--amber); line-height: 1; }
+    .kpis { display: flex; gap: 2.4rem; margin-top: 1rem; }
+    .kpis div { font-size: 0.55em; color: var(--muted); font-family: var(--mono); }
+
+    .timer { font-family: var(--mono); font-size: 0.45em; color: #000; background: var(--amber); padding: 0.15em 0.5em; margin-left: 0.6em; vertical-align: middle; }
+
+    @media (prefers-reduced-motion: reduce) { .reveal .slides section { transition: none !important; } }
+    .todo { color: #000; background: var(--amber); padding: 0 0.3em; font-family: var(--mono); font-size: 0.85em; }
+    /* Utilitaires (pas d'attribut style) */
+    .reveal .fs-0-42em { font-size: 0.42em; }
+    .reveal .fs-0-45em { font-size: 0.45em; }
+    .reveal .fs-0-46em { font-size: 0.46em; }
+    .reveal .fs-0-48em { font-size: 0.48em; }
+    .reveal .fs-0-52em { font-size: 0.52em; }
+    .reveal .fs-0-55em { font-size: 0.55em; }
+    .reveal .fs-0-5em { font-size: 0.5em; }
+    .reveal .fs-0-6em { font-size: 0.6em; }
+    .reveal .fs-1-8em { font-size: 1.8em; }
+    .reveal .mt-0-6rem { margin-top: 0.6rem; }
+    .reveal .mt-0-7rem { margin-top: 0.7rem; }
+    .reveal .mt-0-8rem { margin-top: 0.8rem; }
+    .reveal .mt-0-9rem { margin-top: 0.9rem; }
+    .reveal .mt-1rem { margin-top: 1rem; }
+    .reveal .mb-0-6rem { margin-bottom: 0.6rem; }
+    .reveal .m-0-7rem-0-0-4rem { margin: 0.7rem 0 0.4rem; }
+    .reveal .gap-0-8rem { gap: 0.8rem; }
+    .reveal .gap-1-2rem { gap: 1.2rem; }
+    .reveal .w-100p { width: 100%; }
+    .reveal .h-auto { height: auto; }
+    .reveal .maxh-520px { max-height: 520px; }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+    <!-- 1. Ouverture -->
+    <section data-background-color="#1a1f2b">
+      <p class="eyebrow">threat modeling - <em>exercice</em></p>
+      <h1 class="fs-1-8em">Purple team</h1>
+      <div class="rule"></div>
+      <p class="lead">Threat modeling : analyse de risques<br><span class="muted">d'une infrastructure conteneurisée.</span></p>
+      <aside class="notes">Purple team : l'attaque (red team) et la défense (blue team) travaillent ensemble. Ici, on raisonne en attaquant pour proposer des défenses.</aside>
+    </section>
+
+    <!-- 2. Plan -->
+    <section>
+      <p class="eyebrow">déroulé</p>
+      <h2>Le plan</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-6em">
+        <li><span class="year">01</span><span><span class="what">Le contexte</span><span class="where">Un client, son architecture</span></span></li>
+        <li><span class="year">02</span><span><span class="what">Modéliser les menaces</span><span class="where">Quatre questions, STRIDE</span></span></li>
+        <li><span class="year">03</span><span><span class="what">Prioriser</span><span class="where">CVSS et ses limites</span></span></li>
+        <li><span class="year">04</span><span><span class="what">Votre analyse</span><span class="where">Identifier, prioriser, remédier</span></span></li>
+        <li><span class="year">05</span><span><span class="what">Pour la semaine prochaine</span><span class="where">Finir l'analyse, CVSS en pratique</span></span></li>
+      </ul>
+    </section>
+
+    <!-- 3. Contexte -->
+    <section>
+      <p class="eyebrow">contexte</p>
+      <h2>Vous êtes auditeur sécurité</h2>
+      <div class="rule"></div>
+      <p class="fs-0-52em">Un client a mis en production une application métier interne. Avant une nouvelle version, l'équipe d'exploitation vous demande une <strong>revue de son architecture</strong>. L'application traite des <strong>données personnelles</strong> ; elle n'est accessible qu'aux collaborateurs, via un reverse proxy qui authentifie auprès de l'IAM.</p>
+      <ul class="tl fs-0-45em">
+        <li><span class="year">déploiement</span><span class="what">Un merge déclenche GitLab, qui construit l'image et la pousse sur Nexus. La mise en production est déclenchée par l'équipe IT dans IBM DevOps Deploy, qui pilote l'agent sur la VM</span></li>
+        <li><span class="year">nexus</span><span class="what">Proxy vers Docker Hub pour les images de base, dépôt des images applicatives internes ; Nexus scanne les images</span></li>
+        <li><span class="year">waf</span><span class="what">Un WAF surveille tout le trafic entrant et sortant de l'environnement d'exécution</span></li>
+        <li><span class="year">vm</span><span class="what">Tout le stack applicatif et de supervision tourne dans un unique <code>docker compose</code>, sur une seule VM ; nginx y ajoute le TLS</span></li>
+        <li><span class="year">supervision</span><span class="what">Accessible uniquement à travers nginx, depuis la plage IP de l'équipe IT (liste blanche) ; grafana sur un domaine dédié, protégé par mot de passe</span></li>
+        <li><span class="year">sql</span><span class="what">Le cluster SQL est sur une infrastructure distincte, gérée par une autre équipe</span></li>
+      </ul>
+      <aside class="notes">IAM = Identity and Access Management (gestion des identités et des accès)</aside>
+    </section>
+
+    <!-- 4. Schéma -->
+    <section>
+      <p class="eyebrow">le schéma d'architecture</p>
+      <svg class="w-100p h-auto maxh-520px" viewBox="0 0 1210 690" role="img"
+           aria-label="Architecture de l'application : chaîne CI/CD (GitLab, Nexus qui scanne les images, IBM DevOps Deploy déclenché par l'équipe IT) qui déploie sur une VM Docker ; un WAF filtre tout le trafic entrant et sortant ; utilisateurs via Reverse proxy / IAM et Load balancer vers nginx et Application ; équipe IT vers la supervision via nginx depuis sa plage IP ; supervision (prometheus, grafana, loki, cadvisor, node_exporter, blackbox_exporter) dans le même Docker Compose ; Cluster SQL séparé">
+        <defs><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b93a3"/></marker></defs>
+        <rect x="165" y="8" width="1030" height="162" rx="5" fill="none" stroke="#86efac" stroke-opacity="0.55" stroke-dasharray="5 4"/><text x="1187" y="162" fill="#86efac" font-size="11.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace">Chaîne CI/CD</text>
+        <rect x="385" y="20" width="240" height="144" rx="5" fill="none" stroke="#ffb020" stroke-opacity="0.55" stroke-dasharray="5 4"/><text x="393" y="35" fill="#ffb020" font-size="11.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Nexus (scan des images)</text>
+        <rect x="112" y="180" width="1083" height="494" rx="5" fill="none" stroke="#c4b5fd" stroke-opacity="0.55" stroke-dasharray="5 4"/><text x="1187" y="668" fill="#c4b5fd" font-size="11.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace">Environnement d'exécution</text>
+        <rect x="385" y="192" width="520" height="474" rx="5" fill="none" stroke="#7dd3fc" stroke-opacity="0.55" stroke-dasharray="5 4"/><text x="393" y="207" fill="#7dd3fc" font-size="11.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">VM - Docker Engine</text>
+        <rect x="400" y="286" width="490" height="372" rx="5" fill="none" stroke="#7dd3fc" stroke-opacity="0.55" stroke-dasharray="5 4"/><text x="408" y="301" fill="#7dd3fc" font-size="11.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Docker Compose</text>
+        <rect x="585" y="304" width="296" height="302" rx="5" fill="none" stroke="#ffb020" stroke-opacity="0.55" stroke-dasharray="5 4"/><text x="593" y="319" fill="#ffb020" font-size="11.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Supervision</text>
+        <rect x="918" y="378" width="268" height="180" rx="5" fill="none" stroke="#f87171" stroke-opacity="0.55" stroke-dasharray="5 4"/><text x="926" y="393" fill="#f87171" font-size="11.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Cluster SQL</text>
+        <rect x="5" y="48" width="100" height="46" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="55.0" y="76.0" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Développeur</text>
+        <rect x="5" y="330" width="100" height="46" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="55.0" y="358.0" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Utilisateur</text>
+        <rect x="5" y="560" width="100" height="46" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="55.0" y="588.0" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Équipe IT</text>
+        <rect x="120" y="290" width="44" height="330" rx="3" fill="#1a1f2b" stroke="#c4b5fd"/>
+        <text x="142" y="455" fill="#fff" font-size="15" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif" transform="rotate(-90 142 455)">WAF</text>
+        <text x="156" y="455" fill="#8b93a3" font-size="9.5" text-anchor="middle" font-family="system-ui, sans-serif" transform="rotate(-90 156 455)">(surveille tout le trafic entrant et sortant)</text>
+        <rect x="185" y="44" width="180" height="58" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="275.0" y="62" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">GitLab</text><text x="275.0" y="77" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(code source + pipelines CI)</text>
+        <rect x="398" y="38" width="214" height="56" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="505.0" y="56" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Repository proxy</text><text x="505.0" y="71" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(images externes : nginx,</text><text x="505.0" y="84" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">grafana, prometheus...)</text>
+        <rect x="398" y="102" width="214" height="56" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="505.0" y="120" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Repository hosted</text><text x="505.0" y="135" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(images applicatives</text><text x="505.0" y="148" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">construites par GitLab)</text>
+        <rect x="700" y="44" width="230" height="58" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="815.0" y="62" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">IBM DevOps Deploy</text><text x="815.0" y="77" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(orchestration des déploiements)</text>
+        <rect x="185" y="300" width="180" height="58" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="275.0" y="318" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Reverse proxy / IAM</text><text x="275.0" y="333" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(authentification obligatoire)</text>
+        <rect x="185" y="410" width="180" height="46" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="275.0" y="438.0" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Load balancer</text>
+        <rect x="410" y="222" width="190" height="46" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="505.0" y="250.0" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Agent DevOps Deploy</text>
+        <rect x="410" y="318" width="165" height="80" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="492.5" y="336" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">nginx</text><text x="492.5" y="351" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(routage interne, TLS,</text><text x="492.5" y="364" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">liste blanche IP de l'équipe IT</text><text x="492.5" y="377" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">pour la supervision)</text>
+        <rect x="415" y="440" width="155" height="46" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="492.5" y="468.0" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Application</text>
+        <rect x="598" y="322" width="270" height="76" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="733.0" y="340" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">grafana</text><text x="733.0" y="355" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(domaine dédié, accessible via nginx,</text><text x="733.0" y="368" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">auth locale par mot de passe,</text><text x="733.0" y="381" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">réservé à l'équipe IT)</text>
+        <rect x="598" y="410" width="130" height="52" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="663.0" y="428" fill="#fff" font-size="12" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">prometheus</text><text x="663.0" y="443" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(collecte des métriques)</text>
+        <rect x="738" y="410" width="130" height="52" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="803.0" y="428" fill="#fff" font-size="12" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">loki</text><text x="803.0" y="443" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(agrégation des logs)</text>
+        <rect x="598" y="474" width="130" height="52" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="663.0" y="492" fill="#fff" font-size="12" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">cadvisor</text><text x="663.0" y="507" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(métriques des conteneurs)</text>
+        <rect x="738" y="474" width="130" height="52" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="803.0" y="492" fill="#fff" font-size="12" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">node_exporter</text><text x="803.0" y="507" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(métriques de la VM)</text>
+        <rect x="598" y="538" width="130" height="64" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="663.0" y="556" fill="#fff" font-size="12" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">blackbox_exporter</text><text x="663.0" y="571" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(sondes HTTP /</text><text x="663.0" y="584" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">disponibilité)</text>
+        <rect x="933" y="404" width="238" height="52" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="1052.0" y="422" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Nœud primaire</text><text x="1052.0" y="437" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(lecture / écriture)</text>
+        <rect x="933" y="492" width="238" height="52" rx="3" fill="#1a1f2b" stroke="#3a4358"/><text x="1052.0" y="510" fill="#fff" font-size="13" font-weight="600" text-anchor="middle" font-family="system-ui, sans-serif">Nœud secondaire</text><text x="1052.0" y="525" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="system-ui, sans-serif">(réplication)</text>
+        <path d="M105,71 H183" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="107" y="52" fill="#8b93a3" font-size="9.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">push /</text>
+        <text x="107" y="64" fill="#8b93a3" font-size="9.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">merge request</text>
+        <path d="M365,62 H396" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <path d="M365,90 C380,90 380,130 396,130" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="190" y="124" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">→ pull images de base</text>
+        <text x="190" y="138" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">→ push image applicative</text>
+        <path d="M815,102 V245 H602" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="822" y="200" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">pilote</text>
+        <path d="M505,268 V284" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="512" y="280" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">docker compose up</text>
+        <path d="M612,66 H660 V284" fill="none" stroke="#8b93a3" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aa)"/>
+        <path d="M612,130 H672 V284" fill="none" stroke="#8b93a3" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aa)"/>
+        <text x="680" y="200" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">images du stack</text>
+        <text x="680" y="214" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">image applicative</text>
+        <path d="M55,606 V684 H1202 V73 H932" fill="none" stroke="#ffb020" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="1196" y="96" fill="#ffb020" font-size="10.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace">déclenche le déploiement</text>
+        <path d="M105,353 H118" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="5" y="311" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">HTTPS -</text>
+        <text x="5" y="323" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">app.exemple.ch</text>
+        <path d="M164,329 H183" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <path d="M275,358 V408" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="282" y="385" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">trafic authentifié</text>
+        <text x="282" y="398" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">uniquement</text>
+        <path d="M365,433 H392 V358 H408" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <path d="M492,398 V438" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="499" y="422" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">/</text>
+        <path d="M105,583 H118" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="5" y="541" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">HTTPS -</text>
+        <text x="5" y="553" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">grafana.exemple.ch</text>
+        <path d="M164,600 H402 V388 H408" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="172" y="616" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">plage IP de l'équipe IT uniquement</text>
+        <path d="M575,352 H596" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="874" y="317" fill="#8b93a3" font-size="10.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace">grafana.exemple.ch</text>
+        <path d="M415,470 H166" fill="none" stroke="#c4b5fd" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aa)"/>
+        <text x="250" y="484" fill="#c4b5fd" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">trafic sortant</text>
+        <path d="M492,486 V640 H910 V430 H931" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <text x="700" y="634" fill="#8b93a3" font-size="10.5" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">JDBC / TCP</text>
+        <path d="M1052,456 V490" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)" marker-start="url(#aa)"/>
+        <text x="1060" y="477" fill="#8b93a3" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">réplication</text>
+        <path d="M663,410 V400" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <path d="M803,410 V400" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <path d="M663,474 V464" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <path d="M738,488 C730,478 722,472 712,464" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <path d="M598,570 H591 V436 H596" fill="none" stroke="#8b93a3" stroke-width="1.5" marker-end="url(#aa)"/>
+        <path d="M570,452 H583" fill="none" stroke="#ffb020" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#aa)"/>
+        <text x="420" y="504" fill="#ffb020" font-size="10.5" text-anchor="start" font-family="ui-monospace, Consolas, monospace">/metrics, logs →</text>
+      </svg>
+      <aside class="notes"><p>Simplifications : les flux internes de la supervision sont regroupés (scrape de cadvisor, <code>node_exporter</code> et <code>blackbox_exporter</code> par prometheus ; prometheus et loki comme datasources de grafana ; <code>/metrics</code> et logs d'Application, logs de nginx vers la supervision ; prometheus sonde les endpoints via <code>blackbox_exporter</code>). Les deux flèches pointillées vers Docker Compose sont étiquetées ensemble : images du stack depuis Repository proxy, image applicative depuis Repository hosted. Le libellé « grafana.exemple.ch » de la flèche nginx → grafana est placé au-dessus de grafana, faute de place sur la flèche. Le WAF est dessiné comme une barrière verticale traversée par tous les flux entrants (Utilisateur, Équipe IT) et sortants (Application).</p></aside>
+    </section>
+
+    <!-- 5. Méthodes : les quatre questions -->
+    <section>
+      <p class="eyebrow">méthodes - <em>modéliser les menaces</em></p>
+      <h2>Quatre questions</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-6em">
+        <li><span class="year">1</span><span class="what">Que construit-on ?<span class="where">Le schéma : composants, flux et <strong>frontières de confiance</strong>, là où le niveau de confiance change (Internet → WAF, Reverse proxy / IAM → Load balancer, VM → Cluster SQL…)</span></span></li>
+        <li><span class="year">2</span><span class="what">Qu'est-ce qui peut mal tourner ?<span class="where">Les menaces, élément par élément</span></span></li>
+        <li><span class="year">3</span><span class="what">Que fait-on contre ?<span class="where">Éviter, réduire, transférer ou accepter le risque</span></span></li>
+        <li><span class="year">4</span><span class="what">Avons-nous bien travaillé ?<span class="where">Les mesures sont-elles en place ? Le modèle est-il à jour ?</span></span></li>
+      </ul>
+      <p class="muted fs-0-5em mt-0-9rem">Aucune méthode n'est imposée : elles servent à <strong>ne rien oublier</strong> et à <strong>justifier vos choix</strong>.</p>
+      <aside class="notes">Les quatre questions viennent d'Adam Shostack (repris par le Threat Modeling Manifesto). L'exercice les suit : identification (questions 1 et 2), priorisation et remédiation (question 3), remédiation vérifiable (question 4).</aside>
+    </section>
+
+    <!-- 6. Méthodes : panorama -->
+    <section>
+      <p class="eyebrow">méthodes - <em>modéliser les menaces</em></p>
+      <h2>Quelques méthodes reconnues</h2>
+      <div class="rule"></div>
+      <table class="tbl fs-0-5em">
+        <thead><tr><th>Méthode</th><th>Principe</th><th>Quand l'utiliser</th></tr></thead>
+        <tbody>
+          <tr><td><strong>STRIDE</strong> <span class="muted">(Microsoft)</span></td><td>Pour chaque composant et chaque flux du schéma, passer en revue six catégories de menaces</td><td>Revue d'architecture, comme ici : systématique, facile à apprendre</td></tr>
+          <tr><td><strong>Arbre d'attaque</strong></td><td>Partir d'un objectif de l'attaquant (« lire les données personnelles ») et le décomposer en chemins possibles</td><td>Explorer en profondeur un scénario précis</td></tr>
+          <tr><td><strong>PASTA</strong></td><td>Démarche en sept étapes, des objectifs métier jusqu'à la simulation d'attaques</td><td>Analyse lourde, orientée risque métier</td></tr>
+          <tr><td><strong>LINDDUN</strong></td><td>Équivalent de STRIDE pour la protection de la vie privée</td><td>Applications qui traitent des données personnelles</td></tr>
+          <tr><td><strong>MITRE ATT&amp;CK</strong></td><td>Catalogue de tactiques et techniques réellement observées chez les attaquants</td><td>Rendre les scénarios réalistes, relier menaces et détection</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes">L'application du client traite des données personnelles : LINDDUN est pertinent en complément de STRIDE. ATT&amp;CK aide à écrire la colonne « Scénario » des attaques avec des techniques réellement observées plutôt qu'imaginées.</aside>
+    </section>
+
+    <!-- 7. STRIDE -->
+    <section>
+      <p class="eyebrow">méthodes - <em>stride</em></p>
+      <h2>Six menaces, six propriétés</h2>
+      <div class="rule"></div>
+      <table class="tbl fs-0-5em">
+        <thead><tr><th></th><th>Menace</th><th>Propriété violée</th><th>Question à se poser sur un composant ou un flux</th></tr></thead>
+        <tbody>
+          <tr><td><code>S</code></td><td><em>Spoofing</em> : usurpation d'identité</td><td>Authentification</td><td>Peut-on se faire passer pour quelqu'un ou quelque chose d'autre ?</td></tr>
+          <tr><td><code>T</code></td><td><em>Tampering</em> : falsification</td><td>Intégrité</td><td>Peut-on modifier les données, le code ou une image, en transit ou au repos ?</td></tr>
+          <tr><td><code>R</code></td><td><em>Repudiation</em> : répudiation</td><td>Non-répudiation</td><td>Peut-on agir sans laisser de trace exploitable ?</td></tr>
+          <tr><td><code>I</code></td><td><em>Information disclosure</em> : fuite d'information</td><td>Confidentialité</td><td>Peut-on lire ce qu'on ne devrait pas voir ?</td></tr>
+          <tr><td><code>D</code></td><td><em>Denial of service</em> : déni de service</td><td>Disponibilité</td><td>Peut-on rendre le service indisponible ?</td></tr>
+          <tr><td><code>E</code></td><td><em>Elevation of privilege</em> : élévation de privilèges</td><td>Autorisation</td><td>Peut-on obtenir plus de droits que prévu ?</td></tr>
+        </tbody>
+      </table>
+      <p class="muted fs-0-5em mt-0-8rem">Méthode : prendre chaque nœud et chaque flèche du schéma, et poser les six questions.</p>
+      <aside class="notes">STRIDE est la méthode la plus courante pour une revue d'architecture. Les six propriétés étendent le triplet CIA de la colonne « Impact » avec l'authentification, la non-répudiation et l'autorisation.</aside>
+    </section>
+
+    <!-- 8. CVSS -->
+    <section>
+      <p class="eyebrow">méthodes - <em>prioriser avec cvss 4.0</em></p>
+      <h2>Un score de 0 à 10</h2>
+      <div class="rule"></div>
+      <table class="tbl fs-0-46em">
+        <thead><tr><th>Groupe</th><th>Ce qu'il mesure</th><th>Critères</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Base</strong></td><td>La vulnérabilité, indépendamment du contexte</td><td>Exploitabilité : vecteur d'attaque <code>AV</code> (réseau <code>N</code>, adjacent <code>A</code>, local <code>L</code>, physique <code>P</code>), complexité <code>AC</code>, prérequis <code>AT</code>, privilèges requis <code>PR</code>, interaction utilisateur <code>UI</code>. Impact CIA sur le système vulnérable (<code>VC</code>, <code>VI</code>, <code>VA</code>) et sur les systèmes en aval (<code>SC</code>, <code>SI</code>, <code>SA</code>)</td></tr>
+          <tr><td><strong>Threat</strong></td><td>L'état de la menace aujourd'hui</td><td>Maturité de l'exploit : non prouvé, preuve de concept, exploité</td></tr>
+          <tr><td><strong>Environmental</strong></td><td>Votre contexte</td><td>Besoins CIA de l'actif, mesures compensatoires en place</td></tr>
+          <tr><td><strong>Supplemental</strong></td><td>Sans effet sur le score</td><td>Automatisable, sûreté des personnes, effort de réponse…</td></tr>
+        </tbody>
+      </table>
+      <p class="fs-0-42em m-0-7rem-0-0-4rem"><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N</code> → <strong>9.3</strong> <span class="muted">(à distance, simple, sans compte ni interaction, impact total)</span></p>
+      <table class="tbl fs-0-46em">
+        <thead><tr><th>Score</th><th>0.1 – 3.9</th><th>4.0 – 6.9</th><th>7.0 – 8.9</th><th>9.0 – 10.0</th></tr></thead>
+        <tbody><tr><td><strong>Gravité</strong></td><td class="sev-low">Faible</td><td class="sev-med">Moyenne</td><td class="sev-high">Élevée</td><td class="bad">Critique</td></tr></tbody>
+      </table>
+      <aside class="notes"><p>CVSS (Common Vulnerability Scoring System) est publié par le FIRST. Calculateur : <a href="https://www.first.org/cvss/calculator/4.0" target="_blank" rel="noopener noreferrer">https://www.first.org/cvss/calculator/4.0</a> ; le montrer en direct en faisant varier un critère (<code>PR:N</code> vers <code>PR:H</code>, par exemple).</p><p>Valeurs des critères : <code>AC</code> faible <code>L</code> ou élevée <code>H</code> ; <code>AT</code> aucun <code>N</code> ou présent <code>P</code> (une condition à réunir, hors du contrôle de l'attaquant) ; <code>PR</code> aucun <code>N</code>, faibles <code>L</code>, élevés <code>H</code> ; <code>UI</code> aucune <code>N</code>, passive <code>P</code>, active <code>A</code> ; impacts aucun <code>N</code>, faible <code>L</code>, élevé <code>H</code>.</p><p>Les quatre niveaux de gravité sont ceux de la colonne « Gravité » du tableau d'identification.</p></aside>
+    </section>
+
+    <!-- 9. Limites de CVSS -->
+    <section>
+      <p class="eyebrow">méthodes - <em>prioriser</em></p>
+      <h2>CVSS n'est pas le risque</h2>
+      <div class="rule"></div>
+      <div class="cols c2 gap-1-2rem">
+        <div>
+          <div class="card red fs-0-5em mb-0-6rem"><h4>Gravité technique</h4><p>CVSS ne dit rien de la probabilité d'exploitation chez vous, ni de la valeur métier de l'actif.</p></div>
+          <div class="card red fs-0-5em mb-0-6rem"><h4>Fait pour une vulnérabilité</h4><p>Conçu pour une CVE dans un logiciel ; un défaut d'architecture (pas de relecture, pas de segmentation) s'y décrit mal.</p></div>
+          <div class="card red fs-0-5em"><h4>Score publié = base seule</h4><p>À ajuster avec les groupes <em>Threat</em> et <em>Environmental</em> pour refléter votre situation.</p></div>
+        </div>
+        <table class="tbl fs-0-48em">
+          <thead><tr><th>Approche</th><th>Principe</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Probabilité × impact</strong></td><td>Classement qualitatif, utilisé dans cet exercice ; adapté aux défauts d'architecture</td></tr>
+            <tr><td><strong>EPSS</strong></td><td>Probabilité qu'une CVE soit exploitée dans les 30 prochains jours</td></tr>
+            <tr><td><strong>CISA KEV</strong></td><td>Vulnérabilités dont l'exploitation réelle est avérée : à corriger en premier</td></tr>
+            <tr><td><strong>Risque / effort</strong></td><td>À risque comparable, traiter d'abord ce qui se corrige vite</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="notes">EPSS (Exploit Prediction Scoring System) est aussi publié par le FIRST, à partir de données d'exploitation observées. KEV (Known Exploited Vulnerabilities) est tenu par la CISA, l'agence américaine de cybersécurité. Pour l'exercice, CVSS peut aider à argumenter la gravité d'un constat, mais la matrice probabilité × impact reste l'outil demandé. Si un étudiant cite DREAD (Damage, Reproducibility, Exploitability, Affected users, Discoverability : dommages, reproductibilité, exploitabilité, utilisateurs touchés, découvrabilité) : ancienne méthode de notation de Microsoft, abandonnée par Microsoft lui-même car trop subjective ; volontairement absente des slides.</aside>
+    </section>
+
+    <!-- 10. Identification -->
+    <section>
+      <p class="eyebrow">travail demandé - <em>1. identification</em></p>
+      <h2>Relevez le maximum de risques</h2>
+      <div class="rule"></div>
+      <table class="tbl fs-0-46em">
+        <thead><tr><th>N°</th><th>Composant / flux</th><th>Description du risque</th><th>Scénario</th><th>Impact (CIA)</th><th>Gravité</th></tr></thead>
+        <tbody><tr><td>1</td><td>le noeud ou la flèche du schéma</td><td>ce qui peut mal se passer</td><td>comment il se réalise : attaque, panne, erreur, non-conformité</td><td>confidentialité, intégrité, disponibilité</td><td>faible, moyenne, élevée, critique</td></tr></tbody>
+      </table>
+      <div class="cols c3 mt-0-9rem gap-0-8rem">
+        <div class="card fs-0-5em"><h4>Risques visibles</h4><p>Une flèche, un composant, une absence manifeste sur le schéma.</p></div>
+        <div class="card fs-0-5em"><h4>Risques implicites</h4><p>Ce que le schéma ne dit pas : formulez une <strong>question au client</strong>, et le risque si la réponse est mauvaise.</p></div>
+        <div class="card sky fs-0-5em"><h4>Ce qui est bien fait</h4><p>Au moins deux éléments corrects, avec leur limite éventuelle. Un audit qui ne relève que des défauts perd en crédibilité.</p></div>
+      </div>
+      <p class="muted fs-0-5em mt-0-7rem">Désignez toujours composants et flux par leur <strong>libellé sur le schéma</strong> (« Reverse proxy / IAM », « Nœud primaire »), jamais « le serveur » ou « la machine ».</p>
+    </section>
+
+    <!-- 11. Priorisation -->
+    <section>
+      <p class="eyebrow">travail demandé - <em>2. priorisation</em></p>
+      <h2>Classez, puis retenez cinq risques</h2>
+      <div class="rule"></div>
+      <div class="cols c-side">
+        <table class="tbl fs-0-5em">
+          <thead><tr><th></th><th>Impact faible</th><th>Impact moyen</th><th>Impact élevé</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Probabilité élevée</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+            <tr><td><strong>Probabilité moyenne</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+            <tr><td><strong>Probabilité faible</strong></td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          </tbody>
+        </table>
+        <div class="card fs-0-55em"><h4>Les cinq priorités</h4><p>Placez les numéros de vos constats dans la matrice. Retenez les cinq risques à traiter en premier et justifiez-les, avec leur effort de correction (faible, moyen, élevé).<br><br>Critère utile : <strong>la réduction de risque obtenue par rapport à l'effort</strong>. CVSS et les autres méthodes vues plus haut peuvent étayer vos choix, avec leurs limites.</p></div>
+      </div>
+    </section>
+
+    <!-- 12. Remédiation -->
+    <section>
+      <p class="eyebrow">travail demandé - <em>3. remédiation</em></p>
+      <h2>Des mesures concrètes et vérifiables</h2>
+      <div class="rule"></div>
+      <p class="fs-0-6em">Pour vos cinq risques : la mesure corrective, <strong>comment vérifier qu'elle est en place</strong>, et le risque résiduel.</p>
+      <div class="cols c2 mt-0-8rem">
+        <div class="card red"><h4>Pas vérifiable</h4><p>« Sécuriser le pipeline. »</p></div>
+        <div class="card sky"><h4>Vérifiable</h4><p>« Activer la protection de branche sur <code>main</code>, avec approbation obligatoire par un utilisateur distinct de l'auteur. »</p></div>
+      </div>
+      <aside class="notes">Une remédiation est vérifiable si un tiers peut contrôler en quelques minutes qu'elle est en place.</aside>
+    </section>
+
+    <!-- 13. Pour la semaine prochaine -->
+    <section>
+      <p class="eyebrow">pour la semaine prochaine</p>
+      <h2>La correction partira de vos rendus</h2>
+      <div class="rule"></div>
+      <div class="cols c2">
+        <div class="card"><h4>1 - Finir l'analyse</h4><p>Les trois tableaux (identification, priorisation, remédiation), <strong>seul</strong>, mis en forme comme l'exemple de rendu (<code>exemple-rendu-purple-team.pdf</code>).</p></div>
+        <div class="card sky"><h4>2 - CVSS en pratique</h4><p>Trois de vos constats, dont au moins un prioritaire : le vecteur CVSS 4.0, le score, la comparaison avec <strong>votre</strong> gravité et votre matrice.</p></div>
+      </div>
+      <ul class="tl fs-0-5em mt-0-6rem">
+        <li><span class="year">désaccord</span><span class="what">Expliquez un écart entre CVSS et votre jugement : lequel a raison, et pourquoi ?</span></li>
+        <li><span class="year">limite</span><span class="what">Citez un de vos constats que CVSS ne permet pas de bien noter</span></li>
+      </ul>
+      <p class="muted fs-0-45em mt-0-6rem">Calculateur : <a href="https://www.first.org/cvss/calculator/4.0" target="_blank" rel="noopener noreferrer">first.org/cvss/calculator/4.0</a></p>
+      <p class="fs-0-5em"><strong>Vendredi 4 décembre 2026, 8 h 30</strong> (début de la deuxième matinée) : un PDF, votre nom en tête, et votre cahier de laboratoire, en PDF. <strong>Aucun retard toléré.</strong></p>
+      <aside class="notes">
+        <p>Travail individuel, votre nom en tête du PDF. Longueur libre : une dizaine de constats bien argumentés valent mieux que trente en vrac.</p>
+        <p>Mise en forme : celle d'un rapport d'audit, comme l'exemple <code>exemple-rendu-purple-team.pdf</code>, distribué avec ce deck et inspiré de <a href="https://github.com/juliocesarfort/public-pentesting-reports" target="_blank" rel="noopener noreferrer">rapports de pentest publiés</a> : synthèse, périmètre et méthode, tableau des constats, une fiche par constat.</p>
+        <p>CVSS en pratique : justifier en une ligne les critères qui ont fait débat (vecteur d'attaque, privilèges requis, interaction utilisateur).</p>
+        <p>Aucun retard n'est toléré : un rendu reçu après l'échéance n'est pas accepté.</p>
+        <p>Cahier en PDF : un format que je peux lire sans l'outil de l'étudiant (pas de lien vers un document en ligne, pas de fichier d'application).</p>
+      </aside>
+    </section>
+
+    <!-- 14. Devoir, critères -->
+    <section>
+      <p class="eyebrow">devoir - <em>critères</em></p>
+      <h2>Comment c'est noté</h2>
+      <div class="rule"></div>
+      <div class="cols c2 gap-1-2rem">
+        <div>
+          <h4>Devoir, sur 33</h4>
+          <table class="tbl fs-0-5em">
+            <tbody>
+              <tr><td>A</td><td>Constats</td><td>13</td></tr>
+              <tr><td>B</td><td>Bonnes pratiques et risques implicites</td><td>3</td></tr>
+              <tr><td>C</td><td>Scénarios</td><td>4</td></tr>
+              <tr><td>D</td><td>Priorisation</td><td>4</td></tr>
+              <tr><td>E</td><td>Remédiations</td><td>5</td></tr>
+              <tr><td>F</td><td>CVSS en pratique</td><td>4</td></tr>
+              <tr><td></td><td><strong>Total</strong></td><td><strong>33</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4>Cahier de laboratoire, sur 10</h4>
+          <table class="tbl fs-0-5em">
+            <tbody>
+              <tr><td>A</td><td>Objectifs</td><td>2</td></tr>
+              <tr><td>B</td><td>Métiers pertinents</td><td>2</td></tr>
+              <tr><td>C</td><td>Déroulement en vrac</td><td>2</td></tr>
+              <tr><td>D</td><td>Usage de l'IA</td><td>4</td></tr>
+              <tr><td></td><td><strong>Total</strong></td><td><strong>10</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="fs-0-55em mt-0-8rem">Note : devoir 90 %, cahier de laboratoire 10 %.</p>
+      <p class="muted fs-0-45em">IA autorisée : outil et modèle, prompts, jugement de chaque réponse, ce qui est gardé ou rejeté et pourquoi, instructions durables (skills), dans votre cahier de laboratoire, pas dans le rapport. Sans IA : écrivez-le. Le cahier peut être interrogé à l'examen oral.</p>
+      <aside class="notes">
+        <p>Usage de l'IA : outil et modèle, prompts tels quels, jugement de chaque réponse, ce qui a été gardé, corrigé ou rejeté, avec la raison ; un point chacun.</p>
+        <p>Vérifier ce que l'IA propose : un constat qui contredit le schéma (flux inexistant, mesure du client ignorée) ne rapporte rien.</p>
+      </aside>
+    </section>
+
+    <!-- 15. Rendre le devoir et le cahier -->
+    <section>
+      <p class="eyebrow">devoir - <em>rendu</em></p>
+      <h2>Rendre le devoir et le cahier de laboratoire</h2>
+      <div class="rule"></div>
+      <ul class="tl">
+        <li><span class="year">01</span><span><span class="what">Préparer le devoir et le cahier de laboratoire</span><span class="where">Les trois tableaux et CVSS en pratique en un PDF, et votre cahier en PDF</span></span></li>
+        <li><span class="year">02</span><span><span class="what">Les déposer sur <a href="https://www.swisstransfer.com/" target="_blank" rel="noopener noreferrer"><code>https://www.swisstransfer.com/</code></a></span><span class="where">Envoi par lien, sans compte</span></span></li>
+        <li><span class="year">03</span><span><span class="what">Envoyer un e-mail à <code>vincent.duvanel@he-arc.ch</code></span><span class="where">Avec le lien SwissTransfer et votre nom</span></span></li>
+      </ul>
+      <aside class="notes">
+        <p>Un seul envoi par personne, avec le devoir et le cahier de laboratoire. Note : 90 % devoir, 10 % cahier de laboratoire.</p>
+        <p>SwissTransfer : service gratuit, hébergé en Suisse, sans compte. Choisir l'envoi par lien, puis coller ce lien dans l'e-mail, avec votre nom.</p>
+      </aside>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/plugin/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/plugin/highlight.js"></script>
+<script>
+  // Vue présentateur : heure au format 24 h (le plugin de notes impose le format anglais 12 h).
+  (function () {
+    var open = window.open;
+    window.open = function (url, name) {
+      var w = open.apply(this, arguments);
+      if (w && name === 'reveal.js - Notes') {
+        var toTime = w.Date.prototype.toLocaleTimeString;
+        w.Date.prototype.toLocaleTimeString = function () {
+          return toTime.call(this, 'fr-CH', { hour: '2-digit', minute: '2-digit' });
+        };
+        // La vue présentateur n'a pas le CSS du deck : styles du code des notes.
+        var css = setInterval(function () {
+          if (w.closed) return clearInterval(css);
+          var d = w.document;
+          if (!d.querySelector('.speaker-controls-notes') || d.getElementById('notes-code')) return;
+          var s = d.createElement('style');
+          s.id = 'notes-code';
+          s.textContent = '.speaker-controls-notes code { background: rgba(127,127,127,0.18); padding: 0 0.3em; border-radius: 4px; overflow-wrap: anywhere; word-break: break-word; }'
+            + ' .speaker-controls-notes pre { white-space: pre-wrap; overflow-wrap: anywhere; background: rgba(127,127,127,0.18); padding: 0.5em 0.8em; }'
+            + ' .speaker-controls-notes pre code { background: none; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; }';
+          d.head.appendChild(s);
+          clearInterval(css);
+        }, 200);
+      }
+      return w;
+    };
+  })();
+</script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    pdfSeparateFragments: false,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    width: 1280,
+    height: 720,
+    margin: 0.06,
+    plugins: [RevealNotes, RevealHighlight]
+  });
+</script>
+</body>
+</html>

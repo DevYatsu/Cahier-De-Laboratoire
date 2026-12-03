@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Réponse à incident et DRP</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/plugin/highlight/monokai.css">
+
+  <style>
+    /* Même système visuel que 01-presentation-instructeur-cybersecurite.html */
+    :root {
+      --r-background-color: #12151c;
+      --r-main-color: #dfe3ea;
+      --r-heading-color: #ffffff;
+      --r-link-color: #7dd3fc;
+      --r-main-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+      --r-heading-font: var(--r-main-font);
+      --r-heading-text-transform: none;
+      --r-heading1-size: 2.4em;
+      --r-heading2-size: 1.5em;
+
+      --amber: #ffb020;
+      --sky: #7dd3fc;
+      --red: #f87171;
+      --surface: #1a1f2b;
+      --line: #262c3a;
+      --muted: #8b93a3;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    .reveal section { text-align: left; }
+    .reveal h1, .reveal h2, .reveal h3 { text-align: left; letter-spacing: -0.02em; line-height: 1.15; }
+    .reveal p, .reveal li { line-height: 1.45; }
+    .reveal strong { color: #fff; }
+    .reveal code { font-family: var(--mono); color: var(--sky); }
+
+    .eyebrow {
+      font-family: var(--mono); font-size: 0.42em; letter-spacing: 0.08em; color: var(--muted);
+      text-transform: uppercase; margin: 0 0 0.6em 0; display: flex; align-items: center; gap: 0.7em;
+    }
+    .eyebrow::before { content: ""; width: 0.5em; height: 0.5em; background: var(--amber); display: inline-block; flex: 0 0 auto; }
+    .eyebrow em { font-style: normal; color: var(--amber); }
+
+    .lead { font-size: 1.1em; color: #fff; max-width: 85%; }
+    .muted { color: var(--muted); }
+    .rule { height: 2px; background: var(--amber); width: 3.5em; margin: 0.8em 0 1em; }
+
+    .cols { display: grid; gap: 1.6rem; }
+    .c2 { grid-template-columns: 1fr 1fr; }
+    .c3 { grid-template-columns: repeat(3, 1fr); }
+    .c-side { grid-template-columns: 1.15fr 1fr; align-items: center; }
+
+    .card { background: var(--surface); border-left: 3px solid var(--amber); padding: 0.9rem 1.1rem; font-size: 0.7em; }
+    .card h4 { margin: 0 0 0.35em; color: #fff; font-size: 1.05em; }
+    .card p { margin: 0; color: var(--muted); }
+    .card.sky { border-color: var(--sky); }
+    .card.red { border-color: var(--red); }
+
+    .reveal .tl { list-style: none; margin: 0; padding: 0; font-size: 0.76em; display: grid; grid-template-columns: minmax(4.5em, max-content) 1fr; column-gap: 1.2rem; }
+    .tl li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 0.55em 0; border-top: 1px solid var(--line); }
+    .tl li:last-child { border-bottom: 1px solid var(--line); }
+    .tl .year { font-family: var(--mono); color: var(--sky); font-size: 0.9em; padding-top: 0.2em; white-space: nowrap; }
+    .tl .what { color: #fff; }
+    .tl .where { color: var(--muted); font-size: 0.85em; display: block; }
+
+    /* Tableaux sobres, chiffres et identifiants en mono */
+    .tbl { border-collapse: collapse; font-size: 0.55em; width: 100%; }
+    .tbl th { text-align: left; color: var(--muted); font-weight: 500; font-family: var(--mono); font-size: 0.85em;
+              text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid #3a4358; padding: 0.45em 0.7em; }
+    .tbl td { border-bottom: 1px solid var(--line); padding: 0.5em 0.7em; vertical-align: top; }
+    .tbl td code { font-size: 0.95em; }
+    .tbl .bad { color: var(--red); }
+    .tbl .ok { color: #86efac; }
+
+    .reveal pre { width: 100%; font-size: 0.5em; box-shadow: none; margin: 0.4em 0; }
+    .reveal pre code { max-height: 460px; padding: 0.8em 1em; background: #0b0d12; border: 1px solid var(--line); }
+    .reveal .speaker-notes :not(pre) > code { color: inherit; background: rgba(127,127,127,0.18); padding: 0.05em 0.3em; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; word-break: break-word; }
+    .reveal .speaker-notes pre { font-size: 0.75em; box-sizing: border-box; }
+    .reveal .speaker-notes pre code { max-height: none; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    .big { font-family: var(--mono); font-size: 2.2em; color: var(--amber); line-height: 1; }
+    .kpis { display: flex; gap: 2.4rem; margin-top: 1rem; }
+    .kpis div { font-size: 0.55em; color: var(--muted); font-family: var(--mono); }
+
+    .timer { font-family: var(--mono); font-size: 0.45em; color: #000; background: var(--amber); padding: 0.15em 0.5em; margin-left: 0.6em; vertical-align: middle; }
+
+    @media (prefers-reduced-motion: reduce) { .reveal .slides section { transition: none !important; } }
+    /* Utilitaires (pas d'attribut style) */
+    .reveal .fs-0-4em { font-size: 0.4em; }
+    .reveal .fs-0-55em { font-size: 0.55em; }
+    .reveal .fs-0-5em { font-size: 0.5em; }
+    .reveal .fs-0-62em { font-size: 0.62em; }
+    .reveal .fs-0-6em { font-size: 0.6em; }
+    .reveal .fs-2em { font-size: 2em; }
+    .reveal .mt--0-4em { margin-top: -0.4em; }
+    .reveal .mt-0-2em { margin-top: 0.2em; }
+    .reveal .mt-0-6rem { margin-top: 0.6rem; }
+    .reveal .mt-1em { margin-top: 1em; }
+    .reveal .mt-1rem { margin-top: 1rem; }
+    .reveal .mt-0-8em { margin-top: 0.8em; }
+    .reveal .m-0 { margin: 0; }
+    .reveal .m-0-auto { margin: 0 auto; }
+    .reveal .gap-1rem { gap: 1rem; }
+    .reveal .w-100p { width: 100%; }
+    .reveal .h-auto { height: auto; }
+    .reveal .maxh-360px { max-height: 360px; }
+    .reveal .d-block { display: block; }
+    .reveal .fs-0-52em { font-size: 0.52em; }
+    .reveal .fs-0-65em { font-size: 0.65em; }
+    .reveal .fs-0-46em { font-size: 0.46em; }
+    .reveal .fs-0-58em { font-size: 0.58em; }
+    .reveal .fs-0-7em { font-size: 0.7em; }
+    .reveal .maxw-38ch { max-width: 38ch; }
+    .reveal .maxw-18ch { max-width: 18ch; }
+    .reveal .lh-1-1 { line-height: 1.1; }
+    .reveal .w-6em { width: 6em; }
+    .reveal .maxh-300px { max-height: 300px; }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+    <!-- 1. Ouverture -->
+    <section data-background-color="#1a1f2b">
+      <p class="eyebrow"><em>réponse à incident - reprise</em></p>
+      <h1 class="fs-2em">Quand l'alerte sonne</h1>
+      <div class="rule"></div>
+      <p class="lead">Une alerte arrive dans Mailpit.<br><span class="muted">Et maintenant ?</span></p>
+      <aside class="notes">
+        <p>⏱ Durée : une matinée (4 périodes), puis un devoir en binôme.</p>
+        <p>Prérequis : le stack de l'étape 4 du module Observabilité (<code>stack-04</code>, avec Mailpit) et la règle «&nbsp;Brute-force sur le login&nbsp;».</p>
+      </aside>
+    </section>
+
+    <!-- 2. Plan -->
+    <section>
+      <p class="eyebrow">déroulé</p>
+      <h2>Le plan</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-6em">
+        <li><span class="year">01</span><span><span class="what">Une alerte à 2 h du matin</span><span class="where">Brainstorming</span></span></li>
+        <li><span class="year">02</span><span><span class="what">Répondre à un incident</span><span class="where">NIST SP 800-61r3, CSF 2.0, le playbook</span></span></li>
+        <li><span class="year">03</span><span><span class="what">Le playbook d'une alerte</span><span class="where">Exercice sur votre stack</span></span></li>
+        <li><span class="year">04</span><span><span class="what">Reprendre après un sinistre</span><span class="where">PCA, PRA, RPO, RTO, sauvegardes</span></span></li>
+        <li><span class="year">05</span><span><span class="what">Sinistre et restauration</span><span class="where">Exercice sur votre stack, puis le devoir</span></span></li>
+      </ul>
+    </section>
+
+    <!-- 3. Brainstorming -->
+    <section>
+      <p class="eyebrow">brainstorming - <em>en groupe</em></p>
+      <h2>Votre alerte sonne à 2 h du matin</h2>
+      <div class="rule"></div>
+      <div class="cols c3">
+        <div class="card"><h4>Qui ?</h4><p>Qui la reçoit ? Et s'il ne répond pas ?</p></div>
+        <div class="card"><h4>D'abord ?</h4><p>Que fait-il dans les dix premières minutes ?</p></div>
+        <div class="card"><h4>Surtout pas ?</h4><p>Qu'est-ce qui aggraverait la situation ?</p></div>
+      </div>
+      <aside class="notes"><p>⏱ Durée de l'activité : 10 min.</p></aside>
+    </section>
+
+    <!-- 4. Brainstorming, réponse -->
+    <section>
+      <p class="eyebrow">brainstorming - <em>réponse</em></p>
+      <h2>Une réponse se prépare avant l'alerte</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-6em">
+        <li><span class="year">qui</span><span><span class="what">Une personne d'astreinte, nommée, et son suppléant</span><span class="where">Une liste à jour, lisible hors du système attaqué</span></span></li>
+        <li><span class="year">d'abord</span><span><span class="what">Confirmer, mesurer l'étendue, prévenir</span><span class="where">Vrai incident ou faux positif ? Depuis quand ? Quels systèmes ?</span></span></li>
+        <li><span class="year">surtout pas</span><span><span class="what">Éteindre, redémarrer, tout réinstaller, improviser seul</span><span class="where">On perd les preuves, et on ne sait plus ce qui s'est passé</span></span></li>
+      </ul>
+      <aside class="notes">
+        <p>Anecdote : la procédure prévoit d'appeler le responsable à 2 h ; il ne répond pas. Il a changé de numéro, ou il ne savait pas qu'il était de piquet. Un plan doit être exécutable sous stress, avec des données à jour.</p>
+        <p>Éteindre efface la mémoire vive : processus, connexions, clés, parfois le seul endroit où se trouve le code de l'attaquant.</p>
+      </aside>
+    </section>
+
+    <!-- 5. Vocabulaire -->
+    <section>
+      <p class="eyebrow">répondre à un incident</p>
+      <h2>Événement, incident, sinistre</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-62em">
+        <li><span class="year">événement</span><span><span class="what">Tout ce qui est observable</span><span class="where">Une ligne de log, une alerte, un redémarrage</span></span></li>
+        <li><span class="year">incident</span><span><span class="what">Un événement qui menace la CIA : confidentialité, intégrité, disponibilité</span><span class="where">Un login réussi au bout d'un brute-force</span></span></li>
+        <li><span class="year">sinistre</span><span><span class="what">L'activité s'arrête au-delà de ce qu'elle tolère</span><span class="where">Incident, panne ou catastrophe : on passe au plan de reprise</span></span></li>
+      </ul>
+      <aside class="notes"><p>Toute alerte n'est pas un incident : c'est le tri (RS.MA) qui le décide. Tout incident n'est pas un sinistre.</p></aside>
+    </section>
+
+    <!-- 6. NIST -->
+    <section>
+      <p class="eyebrow">répondre à un incident - <em>NIST SP 800-61r3</em></p>
+      <h2>La réponse fait partie de la gestion des risques</h2>
+      <div class="rule"></div>
+      <div class="cols c3 gap-1rem">
+        <div class="card"><h4>Préparation</h4><p>Govern, Identify, Protect. Pas la réponse elle-même : ce qui la rend possible (plan, rôles, sauvegardes, journaux).</p></div>
+        <div class="card sky"><h4>Réponse</h4><p>Detect, Respond, Recover. Découvrir, gérer, contenir, éradiquer, restaurer, communiquer.</p></div>
+        <div class="card"><h4>Amélioration</h4><p>Identify, catégorie Improvement (ID.IM). Les leçons sont tirées à tout moment, pas seulement à la fin.</p></div>
+      </div>
+      <p class="muted fs-0-55em mt-1em"><strong>NIST</strong> (National Institute of Standards and Technology) : l'institut de normalisation du gouvernement américain. Ses guides de sécurité sont gratuits et servent de référence bien au-delà des États-Unis : le <strong>CSF 2.0</strong> (Cybersecurity Framework, six fonctions) et la <strong>SP 800-61r3</strong> (avril 2025) pour la réponse à incident.</p>
+      <aside class="notes">
+        <p>Préparation, ce que le module utilise : <code>GV.RR-01</code>, la direction est responsable du risque cyber (c'est elle qui décide, d'où l'escalade) ; <code>ID.AM-01</code> et <code>-02</code>, les inventaires du matériel, des logiciels et des services (la base du DRP) ; <code>PR.DS-11</code>, des sauvegardes créées, protégées, maintenues et testées (l'exercice 2, le devoir) ; <code>PR.IR-03</code>, des mécanismes qui tiennent les exigences de résilience (RPO, RTO).</p>
+        <p>Réponse : Detect déclare l'incident quand une alerte répond aux critères fixés (<code>DE.AE-08</code>, l'exercice 1) ; Respond et Recover sont détaillés sur la slide « Respond et Recover, concrètement ».</p>
+        <p>Amélioration : <code>ID.IM-04</code>, les plans de réponse sont établis, communiqués, maintenus et améliorés (le playbook et le DRP du devoir) ; les leçons viennent des incidents, des tests et des exercices.</p>
+        <p>NIST : agence du département américain du Commerce. Ses « Special Publications » (SP 800-…) sont des guides de sécurité publics, sans valeur obligatoire hors de l'administration fédérale américaine, mais très utilisés en Europe et en Suisse comme base commune.</p>
+        <p>Remplace la révision 2 (2012) et son cycle en 4 phases : préparation ; détection et analyse ; confinement, éradication et reprise ; activités post-incident. La table 1 du document fait la correspondance avec les fonctions du CSF 2.0.</p>
+        <p>Pourquoi le changement : en 2012, les incidents étaient rares, bornés, réglés en un ou deux jours par une équipe à part. Aujourd'hui ils sont fréquents, plus graves, et la reprise dure souvent des semaines : la réponse doit être intégrée à toute l'organisation.</p>
+      </aside>
+    </section>
+
+    <!-- 7. Respond / Recover -->
+    <section>
+      <p class="eyebrow">répondre à un incident - <em>CSF 2.0</em></p>
+      <h2>Respond et Recover, concrètement</h2>
+      <div class="rule"></div>
+      <table class="tbl fs-0-52em">
+        <tbody>
+          <tr><td><code>RS.MA</code> Incident Management</td><td>Déclencher le plan, trier, catégoriser, prioriser, escalader</td></tr>
+          <tr><td><code>RS.AN</code> Incident Analysis</td><td>Enquêter : cause, étendue, chronologie ; préserver les preuves</td></tr>
+          <tr><td><code>RS.CO</code> Incident Response Reporting and Communication</td><td>Informer les parties prenantes, annoncer aux autorités</td></tr>
+          <tr><td><code>RS.MI</code> Incident Mitigation</td><td>Contenir (empêcher l'extension), éradiquer (effets, persistance)</td></tr>
+          <tr><td><code>RC.RP</code> Incident Recovery Plan Execution</td><td>Restaurer : vérifier les sauvegardes <strong>avant</strong>, les systèmes restaurés <strong>après</strong></td></tr>
+          <tr><td><code>RC.CO</code> Incident Recovery Communication</td><td>Communiquer sur la reprise, en interne et au public</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes">
+        <p>Lecture du CSF 2.0 : trois niveaux. Six fonctions (Respond = <code>RS</code>, Recover = <code>RC</code>), 22 catégories (<code>RS.MA</code>), puis des sous-catégories numérotées (<code>RS.MA-02</code>). Chacune décrit un résultat à atteindre, pas une procédure : le comment, c'est le playbook.</p>
+        <p><code>RS.MA</code>, gérer l'incident : le déclarer et lancer le plan, avec les tiers concernés (<code>-01</code>) ; trier et valider le signalement, car une alerte n'est pas encore un incident (<code>-02</code>) ; le catégoriser et le prioriser (<code>-03</code>) ; l'escalader si besoin (<code>-04</code>) ; décider, selon des critères fixés à l'avance, quand lancer la reprise (<code>-05</code>). Exemple : l'alerte « Brute-force sur le login » : vrai brute-force, test oublié, ou utilisateur qui a perdu son mot de passe ?</p>
+        <p><code>RS.AN</code>, analyser : établir ce qui s'est passé et la cause racine (<code>-03</code>) ; consigner chaque action de l'enquête (<code>-06</code>) ; collecter les données et leurs métadonnées en préservant leur intégrité et leur provenance, la chaîne de conservation (<code>-07</code>) ; estimer l'ampleur de l'incident (<code>-08</code>).</p>
+        <p><code>RS.CO</code>, communiquer pendant la réponse : prévenir les parties prenantes internes et externes, autorités comprises (<code>-02</code>, slide « Qui prévenir, et dans quel délai ? ») ; partager l'information avec les destinataires désignés, pas plus large (<code>-03</code>).</p>
+        <p><code>RS.MI</code>, atténuer : contenir, pour empêcher l'incident de s'étendre (<code>-01</code>), puis éradiquer ses effets et la persistance de l'attaquant (<code>-02</code>). Contenir avant d'éradiquer : sinon, l'attaquant voit qu'on l'a repéré et change de méthode.</p>
+        <p><code>RC.RP</code>, exécuter la reprise : lancer la partie reprise du plan (<code>-01</code>) ; choisir, délimiter et prioriser les actions (<code>-02</code>) ; vérifier les sauvegardes <strong>avant</strong> de s'en servir (<code>-03</code>) ; fixer le fonctionnement d'après l'incident selon les activités critiques (<code>-04</code>) ; vérifier les systèmes restaurés et confirmer le fonctionnement normal, <strong>après</strong> (<code>-05</code>) ; déclarer la fin de la reprise selon des critères et compléter la documentation (<code>-06</code>).</p>
+        <p><code>RC.CO</code>, communiquer sur la reprise : l'avancement, aux parties prenantes désignées (<code>-03</code>) ; au public, par des canaux et des messages approuvés (<code>-04</code>).</p>
+        <p>Ce ne sont pas des étapes à la file : analyse, communication et atténuation se mènent en parallèle, et <code>RS.MA-05</code> dit quand passer à la reprise. La slide « Contenir, préserver, éradiquer, restaurer » donne l'ordre des premières actions.</p>
+      </aside>
+    </section>
+
+    <!-- 8. Ordre des actions -->
+    <section>
+      <p class="eyebrow">répondre à un incident</p>
+      <h2>Contenir, préserver, éradiquer, restaurer</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-6em">
+        <li><span class="year">contenir</span><span><span class="what">Empêcher l'extension</span><span class="where">Couper un accès, désactiver un compte, isoler une machine du réseau</span></span></li>
+        <li><span class="year">préserver</span><span><span class="what">Garder les preuves</span><span class="where">Exporter les logs, horodater, noter qui a fait quoi (chaîne de conservation)</span></span></li>
+        <li><span class="year">éradiquer</span><span><span class="what">Supprimer ce que l'attaquant a laissé</span><span class="where">Comptes, accès, mécanismes de persistance</span></span></li>
+        <li><span class="year">restaurer</span><span><span class="what">Depuis une source saine</span><span class="where">Antérieure à la compromission, vérifiée avant usage</span></span></li>
+      </ul>
+      <aside class="notes">
+        <p>Isoler du réseau plutôt qu'éteindre : la machine reste analysable.</p>
+        <p>Restaurer trop vite, c'est souvent restaurer la porte dérobée avec le reste.</p>
+      </aside>
+    </section>
+
+    <!-- 9. Communiquer -->
+    <section>
+      <p class="eyebrow">répondre à un incident - <em>Suisse</em></p>
+      <h2>Qui prévenir, et dans quel délai ?</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-58em">
+        <li><span class="year">interne</span><span><span class="what">Direction, juriste, communication</span><span class="where">Décisions écrites, avec l'heure</span></span></li>
+        <li><span class="year">OFCS</span><span><span class="what">Cyberattaque contre une infrastructure critique : 24 h</span><span class="where">LSI, en vigueur depuis le 1<sup>er</sup> avril 2025</span></span></li>
+        <li><span class="year">PFPDT</span><span><span class="what">Violation de la sécurité des données à risque élevé : dans les meilleurs délais</span><span class="where">nLPD, art. 24</span></span></li>
+        <li><span class="year">autres</span><span><span class="what">Clients, partenaires, assurance</span><span class="where">Selon les contrats</span></span></li>
+      </ul>
+      <aside class="notes"><p>PFPDT : Préposé fédéral à la protection des données et à la transparence. C'est l'autorité suisse de protection des données : il surveille l'application de la nLPD et reçoit les annonces de violations.</p><p>Lien avec le module Gouvernance : amener un risque à la direction, obligations selon le secteur (FINMA, NIS2, DORA).</p></aside>
+    </section>
+
+    <!-- 10. Playbook -->
+    <section>
+      <p class="eyebrow">répondre à un incident</p>
+      <h2>Le playbook : une procédure par scénario</h2>
+      <div class="rule"></div>
+      <ol class="fs-0-62em">
+        <li>Déclencheur (quelle alerte) et critères de gravité</li>
+        <li>Rôles : astreinte, suppléant, quand escalader</li>
+        <li>Premières vérifications, requêtes prêtes</li>
+        <li>Confinement et preuves à conserver</li>
+        <li>Communication, interne et autorités</li>
+        <li>Critère de fin, puis retour d'expérience</li>
+      </ol>
+      <p class="muted fs-0-55em mt-1em">Exécutable sous stress, par quelqu'un qui ne l'a pas écrit.</p>
+      <aside class="notes"><p>NIST SP 800-61r3 recommande les playbooks pour documenter les procédures ; exemples publics : les playbooks de réponse à incident de la CISA.</p></aside>
+    </section>
+
+    <!-- 11. Exercice 1 -->
+    <section>
+      <p class="eyebrow">exercice 1 - <em>en groupe, sur votre stack</em></p>
+      <h2>L'alerte «&nbsp;Brute-force sur le login&nbsp;»</h2>
+      <div class="rule"></div>
+      <p class="muted fs-0-55em mt--0-4em">Démarrez <code>stack-04</code>, refaites le brute-force de l'étape 4, attendez l'e-mail dans Mailpit.</p>
+      <table class="tbl fs-0-52em">
+        <tbody>
+          <tr class="fragment"><td>T+0</td><td>E-mail <code>[FIRING:1] Brute-force sur le login</code></td></tr>
+          <tr class="fragment"><td>T+10 min</td><td>Un login réussit juste après les échecs <span class="muted">(simulez-le : créez un compte Juice Shop et connectez-vous)</span></td></tr>
+          <tr class="fragment"><td>T+20 min</td><td>Plus aucun log nginx dans Loki depuis 5 minutes <span class="muted">(simulez-le : <code>podman stop alloy</code>)</span></td></tr>
+          <tr class="fragment"><td>T+30 min</td><td>La personne d'astreinte ne répond pas</td></tr>
+        </tbody>
+      </table>
+      <p class="fs-0-6em mt-1em">Pour chaque événement : que vérifiez-vous (requête), que décidez-vous, qui prévenez-vous ? Puis rédigez le playbook de cette alerte.</p>
+      <aside class="notes">
+        <p>⏱ Durée de l'activité : 35 min.</p>
+        <p>L'e-mail arrive environ une minute et demie après l'attaque (évaluation de la règle, puis attente de groupe de la politique de notification).</p>
+        <p>Afficher un événement toutes les 5 à 7 minutes. Relancer Alloy après T+20 : <code>podman start alloy</code>.</p>
+      </aside>
+    </section>
+
+    <!-- 12. Exercice 1, réponse -->
+    <section>
+      <p class="eyebrow">exercice 1 - <em>réponse</em></p>
+      <h2>Ce qu'il fallait vérifier et décider</h2>
+      <div class="rule"></div>
+      <table class="tbl fs-0-46em">
+        <tbody>
+          <tr><td>T+0</td><td>Confirmer : <code>sum(count_over_time({container="nginx"} | json | request_uri="/rest/user/login" | status="401" [5m]))</code>. Source introuvable : l'IP vue par nginx est la sienne. Gravité faible tant qu'aucun login ne réussit.</td></tr>
+          <tr><td>T+10</td><td><code>{container="nginx"} | json | request_uri="/rest/user/login" | status="200"</code>. Compte peut-être compromis : escalader, contenir (désactiver le compte, ou arbitrer : couper le service, c'est sacrifier la disponibilité), exporter les logs.</td></tr>
+          <tr><td>T+20</td><td>Pas de logs n'est pas la fin de l'attaque : collecte arrêtée (<code>up{job="alloy"}</code>, <code>podman ps</code>) ou attaquant qui la coupe. Aggravation.</td></tr>
+          <tr><td>T+30</td><td>Appeler le suppléant. La liste d'astreinte existe hors du système attaqué. Chaque décision est notée avec l'heure.</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes"><p>Le playbook attendu reprend la structure de «&nbsp;Le playbook : une procédure par scénario&nbsp;», avec ces requêtes dans «&nbsp;premières vérifications&nbsp;».</p></aside>
+    </section>
+
+    <!-- 13. Retour d'expérience -->
+    <section>
+      <p class="eyebrow">après l'incident</p>
+      <h2>Un retour d'expérience sans coupable</h2>
+      <div class="rule"></div>
+      <p class="fs-0-62em">«&nbsp;It must focus on identifying the contributing causes of the incident without indicting any individual or team for bad or inappropriate behavior.&nbsp;»</p>
+      <p class="muted fs-0-5em"><a href="https://sre.google/sre-book/postmortem-culture/" target="_blank" rel="noopener noreferrer">Google, <em>Site Reliability Engineering</em>, «&nbsp;Postmortem Culture&nbsp;»</a></p>
+      <ul class="tl fs-0-55em mt-1em">
+        <li><span class="year">questions</span><span class="what">Qu'est-ce qui a marché, qu'est-ce qui a retardé, que change-t-on ?</span></li>
+        <li><span class="year">actions</span><span class="what">Chacune a un responsable et une échéance</span></li>
+      </ul>
+      <aside class="notes"><p>Chercher un coupable, c'est apprendre aux équipes à cacher leurs erreurs : le prochain incident sera signalé plus tard. NIST SP 800-61r3 : les leçons alimentent la catégorie Improvement (ID.IM), dès qu'elles sont identifiées.</p></aside>
+    </section>
+
+    <!-- 14. Transition -->
+    <section data-background-gradient="linear-gradient(to bottom, #12151c, #06070a)">
+      <p class="eyebrow">transition</p>
+      <h2 class="fs-2em maxw-18ch lh-1-1">Et si tout s'arrêtait ?</h2>
+      <div class="rule w-6em"></div>
+    </section>
+
+    <!-- 15. PCA / PRA -->
+    <section>
+      <p class="eyebrow">reprendre après un sinistre</p>
+      <h2>Continuer, puis reprendre</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-6em">
+        <li><span class="year">BIA</span><span><span class="what">Analyse d'impact</span><span class="where">Quelles activités, combien de temps sans elles, combien de données perdues au plus</span></span></li>
+        <li><span class="year">PCA</span><span><span class="what">Plan de continuité d'activité</span><span class="where">Continuer l'activité, même en mode dégradé (papier, téléphone, site de secours)</span></span></li>
+        <li><span class="year">PRA / DRP</span><span><span class="what">Plan de reprise d'activité, Disaster Recovery Plan</span><span class="where">Remettre en marche les systèmes informatiques</span></span></li>
+      </ul>
+      <aside class="notes">
+        <p>Le BIA vient en premier : sans lui, on protège tout pareil, donc mal.</p>
+        <p>Norme de référence pour la continuité : ISO 22301 (systèmes de management de la continuité d'activité).</p>
+      </aside>
+    </section>
+
+    <!-- 16. RPO / RTO -->
+    <section>
+      <p class="eyebrow">reprendre après un sinistre</p>
+      <h2>Combien perdre, combien attendre ?</h2>
+      <div class="rule"></div>
+      <svg class="d-block w-100p h-auto maxh-300px m-0-auto" viewBox="0 0 1000 200" role="img"
+           aria-label="Ligne du temps : dernière sauvegarde, sinistre, reprise ; le RPO va de la sauvegarde au sinistre, le RTO du sinistre à la reprise">
+        <line x1="40" y1="110" x2="960" y2="110" stroke="#3a4358" stroke-width="3"/>
+        <g font-family="ui-monospace, Consolas, monospace" font-size="16" fill="#fff" text-anchor="middle">
+          <circle cx="200" cy="110" r="9" fill="#7dd3fc"/><text x="200" y="160">dernière sauvegarde</text>
+          <circle cx="500" cy="110" r="9" fill="#f87171"/><text x="500" y="160">sinistre</text>
+          <circle cx="820" cy="110" r="9" fill="#86efac"/><text x="820" y="160">reprise</text>
+        </g>
+        <g font-family="system-ui, sans-serif" font-size="20" text-anchor="middle">
+          <path d="M205,70 L495,70" stroke="#ffb020" stroke-width="2"/><text x="350" y="58" fill="#ffb020">RPO : données perdues</text>
+          <path d="M505,70 L815,70" stroke="#ffb020" stroke-width="2"/><text x="660" y="58" fill="#ffb020">RTO : service arrêté</text>
+        </g>
+      </svg>
+      <ul class="tl fs-0-55em">
+        <li><span class="year">RPO</span><span class="what">Perte de données acceptable, en temps (Recovery Point Objective)</span></li>
+        <li><span class="year">RTO</span><span class="what">Durée maximale avant la reprise du service (Recovery Time Objective)</span></li>
+        <li><span class="year">MTD</span><span class="what">Au-delà, l'activité ne s'en remet pas (Maximum Tolerable Downtime) : RTO &lt; MTD</span></li>
+      </ul>
+      <aside class="notes"><p>Ransomware : le RPO réel est la dernière sauvegarde saine, souvent bien avant la détection (l'attaquant était là depuis des semaines). Un RPO d'une heure ne vaut rien si la sauvegarde d'il y a une heure est déjà chiffrée.</p></aside>
+    </section>
+
+    <!-- 17. Sauvegardes -->
+    <section>
+      <p class="eyebrow">reprendre après un sinistre</p>
+      <h2>Une sauvegarde ne vaut que si on la restaure</h2>
+      <div class="rule"></div>
+      <ul class="tl fs-0-58em">
+        <li><span class="year">3-2-1</span><span><span class="what">3 copies, 2 supports, 1 hors site</span><span class="where">Et au moins une copie hors ligne ou immuable</span></span></li>
+        <li><span class="year">tester</span><span><span class="what">Restaurer pour de vrai, et chronométrer</span><span class="where">La durée mesurée est le RTO réel</span></span></li>
+        <li><span class="year">avoir</span><span><span class="what">Clés de chiffrement, licences, documentation</span><span class="where">Accessibles même si le site est détruit</span></span></li>
+        <li><span class="year">séparer</span><span><span class="what">L'administrateur courant ne peut pas effacer les sauvegardes</span><span class="where">Sinon, l'attaquant qui vole son compte non plus ne sera pas gêné</span></span></li>
+      </ul>
+      <p class="muted fs-0-5em mt-0-8em">CISA : «&nbsp;Maintain offline, encrypted backups of critical data&nbsp;» ; «&nbsp;regularly test the availability and integrity of backups in a disaster recovery scenario&nbsp;». <a href="https://www.cisa.gov/stopransomware/ransomware-guide" target="_blank" rel="noopener noreferrer">#StopRansomware Guide</a></p>
+    </section>
+
+    <!-- 18. Cas : GitLab.com -->
+    <section>
+      <p class="eyebrow">cas 1 - <em>GitLab.com, 31 janvier 2017</em></p>
+      <h2>Une base de production effacée par erreur</h2>
+      <div class="rule"></div>
+      <p class="fs-0-62em">Un ingénieur supprime par erreur le répertoire de la base de données principale. GitLab a des sauvegardes <code>pg_dump</code>, des snapshots de disques et une réplication. Qu'est-ce qui peut encore mal tourner&nbsp;?</p>
+      <div class="fragment">
+        <p class="fs-0-62em">«&nbsp;Unfortunately the process of both finding and using backups failed completely.&nbsp;»</p>
+        <p class="muted fs-0-5em"><a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/" target="_blank" rel="noopener noreferrer">GitLab, «&nbsp;Postmortem of database outage of January 31&nbsp;»</a></p>
+        <p class="fs-0-55em mt-1em"><strong>Panne : environ 18&nbsp;h</strong>, presque toutes à copier les données sur des disques lents.<br>Estimation, avec une restauration testée : quelques heures, soit une quinzaine d'heures gagnées.</p>
+      </div>
+      <aside class="notes">
+        <p>Laisser chercher avant d'afficher la réponse.</p>
+        <p>Les sauvegardes <code>pg_dump</code> n'existaient pas : la tâche utilisait PostgreSQL 9.2 contre une base en 9.6 et échouait en silence. Les e-mails d'erreur étaient rejetés (DMARC non configuré) : personne ne les a vus.</p>
+        <p>La restauration s'est faite depuis un snapshot créé à la main six heures plus tôt : six heures de données perdues. La copie vers la production a pris environ 18 heures : disques réseau limités à environ 60 Mbit/s.</p>
+        <p>Mon estimation : 300 Go à 60 Mbit/s, c'est déjà une dizaine d'heures de copie. Un test de restauration aurait mesuré ce temps et poussé vers un stockage adapté : moins d'une heure de copie, quelques heures avec les vérifications.</p>
+        <p>Leçon : une sauvegarde jamais restaurée n'est pas une sauvegarde. GitLab a ajouté un test automatique de restauration de ses sauvegardes.</p>
+      </aside>
+    </section>
+
+    <!-- 19. Cas : Facebook -->
+    <section>
+      <p class="eyebrow">cas 2 - <em>la panne mondiale de Facebook, 4 octobre 2021</em></p>
+      <h2>Les portes de Facebook</h2>
+      <div class="rule"></div>
+      <p class="fs-0-62em">Une erreur de configuration coupe le réseau des centres de données. Il faut envoyer des ingénieurs sur place. Qu'est-ce qui peut encore les retarder ?</p>
+      <div class="fragment">
+        <p class="fs-0-62em">«&nbsp;It took extra time to activate the secure access protocols needed to get people onsite.&nbsp;»</p>
+        <p class="muted fs-0-5em"><a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/" target="_blank" rel="noopener noreferrer">Meta Engineering, «&nbsp;More details about the October 4 outage&nbsp;»</a></p>
+        <p class="fs-0-55em mt-1em"><strong>Panne : environ 6&nbsp;h</strong>, de 15:40 à 21:28 UTC (<a href="https://blog.cloudflare.com/october-2021-facebook-outage/" target="_blank" rel="noopener noreferrer">Cloudflare</a>).<br>Le redémarrage était exercé, pas l'accès aux sites sans réseau. Estimation : une à deux heures gagnées.</p>
+      </div>
+      <aside class="notes"><p>Meta exerçait le redémarrage de ses centres de données (« storm drills ») : c'est ce qui a permis de tout rallumer sans nouvelle panne.</p><p>Mon estimation est une hypothèse : Meta n'a pas publié le temps passé à entrer dans les centres. Demander aux étudiants la leur, et sur quoi ils la fondent.</p><p>Leçon : chercher les dépendances cachées du plan de reprise : accès physiques, DNS, authentification, documentation stockée sur le système en panne, liste d'astreinte dans la messagerie qui ne marche plus.</p></aside>
+    </section>
+
+    <!-- 20. Exercice 2 -->
+    <section>
+      <p class="eyebrow">exercice 2 - <em>en binôme, sur votre stack</em></p>
+      <h2>Sinistre et restauration</h2>
+      <div class="rule"></div>
+      <ol class="fs-0-6em">
+        <li><strong>Inventaire</strong> : que perdez-vous avec <code>podman compose down -v</code>&nbsp;?</li>
+        <li><strong>Objectifs</strong> : un RPO et un RTO pour votre stack</li>
+        <li><strong>Sauvegarder</strong> les volumes, stack arrêté</li>
+        <li><strong>Sinistre</strong> : <code>podman compose down -v</code>, après avoir vérifié vos fichiers <code>.tar</code></li>
+        <li><strong>Restaurer</strong>, chronomètre en main</li>
+        <li><strong>Vérifier</strong> : compte Grafana, règle d'alerte, logs, dashboards</li>
+      </ol>
+      <aside class="notes">
+        <p>⏱ Durée de l'activité : 40 min.</p>
+        <p>Laisser l'inventaire et les objectifs se faire avant de lancer les commandes.</p>
+      </aside>
+    </section>
+
+    <!-- 21. Commandes -->
+    <section>
+      <p class="eyebrow">exercice 2 - <em>les commandes</em></p>
+      <h2>Sauvegarder et restaurer un volume</h2>
+      <div class="rule"></div>
+      <pre class="fs-0-5em"><code class="language-bash" data-trim>
+# Sauvegarder (dans le dossier stack-04)
+podman compose stop
+podman volume export observabilite_grafana-data -o grafana-data.tar
+podman volume export observabilite_loki-data -o loki-data.tar
+podman volume export observabilite_prometheus-data -o prometheus-data.tar
+
+# Restaurer
+podman compose up -d
+podman compose stop
+podman volume import observabilite_grafana-data grafana-data.tar
+podman volume import observabilite_loki-data loki-data.tar
+podman volume import observabilite_prometheus-data prometheus-data.tar
+podman compose start
+      </code></pre>
+      <aside class="notes">
+        <p>Faire vérifier que les trois fichiers <code>.tar</code> existent et ne sont pas vides avant <code>down -v</code> : sinon, les données sont vraiment perdues.</p>
+        <p>Ne pas expliquer tout de suite pourquoi <code>up -d</code> puis <code>stop</code> avant l'import : la slide suivante le montre.</p>
+      </aside>
+    </section>
+
+    <!-- 22. Exercice 2, le piège -->
+    <section>
+      <p class="eyebrow">exercice 2 - <em>réponse, le piège</em></p>
+      <h2>Pourquoi démarrer le stack avant d'importer&nbsp;?</h2>
+      <div class="rule"></div>
+      <div class="cols c2">
+        <div class="card red"><h4>Import dans un volume neuf</h4><p>Recréé sans démarrer le stack (<code>podman compose create</code>), le volume est vide et sa racine appartient à <code>root</code> (celui du conteneur). <code>podman volume import</code> y copie les fichiers, mais ne change pas cette racine. Grafana (utilisateur 472) lit sa base, mais ne peut rien créer à côté : «&nbsp;attempt to write a readonly database&nbsp;», puis redémarrage en boucle.</p></div>
+        <div class="card sky"><h4>Démarré une fois, puis importé</h4><p><code>up -d</code> : au premier démarrage, Podman remplit le volume vide avec le dossier de l'image, droits compris (racine à l'utilisateur 472). <code>stop</code>, puis l'import remplace le contenu sans toucher aux droits : Grafana repart.</p></div>
+      </div>
+      <p class="fs-0-55em mt-0-8em">Une restauration est réussie quand le service répond, pas quand l'import a réussi&nbsp;: l'erreur n'apparaît qu'au démarrage.</p>
+      <aside class="notes">
+        <p>Podman reste rootless : le <code>root</code> du conteneur, c'est votre utilisateur sur l'hôte, et l'utilisateur 472 de Grafana un autre identifiant sans privilège (user namespace). Le piège n'est pas un problème de privilèges, mais de propriétaire : dans le conteneur, Grafana n'est pas propriétaire du dossier.</p>
+        <p>Le symptôme : <code>podman compose ps</code> montre Grafana qui redémarre ; <code>podman logs grafana</code> donne le message.</p>
+        <p>SQLite écrit un journal à côté de <code>grafana.db</code> : sans droit d'écriture sur le dossier, la base est vue en lecture seule, même si le fichier lui-même est accessible.</p>
+        <p>Leçon générale : les droits, les propriétaires et les contextes de sécurité font partie de la sauvegarde. Un test de restauration jusqu'au service qui répond les vérifie ; une sauvegarde jamais restaurée, non.</p>
+      </aside>
+    </section>
+
+    <!-- 23. Exercice 2, réponse -->
+    <section>
+      <p class="eyebrow">exercice 2 - <em>réponse</em></p>
+      <h2>Le code se reconstruit, les données non</h2>
+      <div class="rule"></div>
+      <table class="tbl fs-0-46em">
+        <thead><tr><th>Élément</th><th>Où</th><th>Après <code>down -v</code></th></tr></thead>
+        <tbody>
+          <tr><td>Configurations, dashboards provisionnés, <code>notifications.yml</code></td><td>dépôt git</td><td class="ok">intacts</td></tr>
+          <tr><td>Certificats, <code>htpasswd</code>, compte Grafana initial</td><td>disque du poste</td><td>intacts, mais perdus avec le poste</td></tr>
+          <tr><td>Comptes, règles et dashboards créés dans l'interface</td><td><code>grafana-data</code></td><td class="bad">perdus</td></tr>
+          <tr><td>Logs : les preuves du brute-force</td><td><code>loki-data</code></td><td class="bad">perdus</td></tr>
+          <tr><td>Historique des métriques</td><td><code>prometheus-data</code></td><td class="bad">perdu</td></tr>
+          <tr><td>État de la collecte</td><td><code>alloy-data</code></td><td>perdu, Alloy le reconstruit</td></tr>
+        </tbody>
+      </table>
+      <aside class="notes">
+        <p>La règle «&nbsp;Brute-force sur le login&nbsp;» de l'étape 4, créée dans l'interface, n'existe que dans <code>grafana-data</code>. Les 6 règles de stack-05, provisionnées, se reconstruisent depuis le dépôt.</p>
+        <p>RPO : le moment de l'export. RTO : de l'ordre de la minute pour ces volumes, hors téléchargement des images ; sur un poste neuf, il faut aussi les images, le dépôt et les secrets.</p>
+        <p>Limites : sauvegardes sur le même disque, non chiffrées (les logs contiennent des données personnelles), service arrêté pendant la sauvegarde.</p>
+      </aside>
+    </section>
+
+    <!-- 24. Devoir -->
+    <section>
+      <p class="eyebrow">devoir - <em>en binôme</em></p>
+      <h2>Un DRP pour votre stack</h2>
+      <div class="rule"></div>
+      <div class="cols c2 gap-1rem">
+        <div>
+          <h4>À faire</h4>
+          <ul class="tl fs-0-6em">
+            <li><span class="year">playbook</span><span class="what">Celui d'une alerte de votre choix, selon la structure vue en cours</span></li>
+            <li><span class="year">DRP</span><span class="what">Inventaire et impact, RPO et RTO justifiés, stratégie de sauvegarde, restauration testée</span></li>
+            <li><span class="year">limites</span><span class="what">Ce que votre plan ne couvre pas</span></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Livrables</h4>
+          <ul class="tl fs-0-6em">
+            <li><span class="year">échéance</span><span class="what">Vendredi 27.11, 8h15</span></li>
+            <li><span class="year">devoir</span><span class="what">Un PDF, 4 pages au plus, noms en tête</span></li>
+            <li><span class="year">restauration</span><span class="what">Exécutée : durée mesurée, vérifications</span></li>
+            <li><span class="year">cahier</span><span class="what">Celui de chaque membre, en PDF</span></li>
+            <li><span class="year">retard</span><span class="what">−0,5 sur la note</span></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes">
+        <p>⏱ Présentation : 5 min, avec la slide suivante.</p>
+        <p>Groupes de 2 ou 3 personnes, noms de tous les membres en tête du PDF ; seul, sur accord : même grille.</p>
+        <p>Cahier en PDF : un format que je peux lire sans l'outil de l'étudiant (pas de lien vers un document en ligne, pas de fichier d'application).</p>
+      </aside>
+    </section>
+
+    <!-- 25. Devoir, critères -->
+    <section>
+      <p class="eyebrow">devoir - <em>critères</em></p>
+      <h2>Comment c'est noté</h2>
+      <div class="rule"></div>
+      <div class="cols c2 gap-1rem">
+        <div>
+          <h4>Devoir, sur 40</h4>
+          <table class="tbl fs-0-6em">
+            <tbody>
+              <tr><td>Playbook</td><td>12</td></tr>
+              <tr><td>Inventaire et impact</td><td>6</td></tr>
+              <tr><td>RPO et RTO</td><td>6</td></tr>
+              <tr><td>Sauvegarde</td><td>6</td></tr>
+              <tr><td>Restauration testée</td><td>6</td></tr>
+              <tr><td>Limites</td><td>4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4>Cahier de laboratoire, sur 10</h4>
+          <table class="tbl fs-0-6em">
+            <tbody>
+              <tr><td>Objectifs</td><td>2</td></tr>
+              <tr><td>Métiers pertinents</td><td>2</td></tr>
+              <tr><td>Déroulement en vrac</td><td>2</td></tr>
+              <tr><td>Usage de l'IA</td><td>4</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="fs-0-55em mt-0-8em">Note : devoir 90 %, cahier de laboratoire 10 %, la même pour tout le groupe.</p>
+      <p class="muted fs-0-5em">IA autorisée : les outils et le modèle utilisés, vos prompts, ce que vous en avez gardé ou rejeté, et pourquoi, vont dans votre cahier de laboratoire. Sans IA : écrivez-le dans votre cahier.</p>
+      <aside class="notes">
+        <p>Cahier : les cahiers des membres du groupe sont lus ensemble et notés une fois. Résultats et interprétation ne sont pas notés au cahier : le devoir les note déjà.</p>
+        <p>Usage de l'IA : outil et modèle, prompts tels quels, jugement de chaque réponse, ce qui a été gardé, corrigé ou rejeté, avec la raison ; un point chacun. Sans IA, l'écrire. La trace va en annexe du PDF du devoir ; elle reste aussi dans le cahier.</p>
+        <p>Conclusion de la matinée, à dire : une réponse et une reprise se préparent avant l'incident, et ne valent que si on les a exercées.</p>
+        <p>Fin : <code>podman compose down</code> dans <code>stack-04/</code>, sans <code>-v</code>.</p>
+      </aside>
+    </section>
+
+    <!-- 26. Rendre le devoir et le cahier -->
+    <section>
+      <p class="eyebrow">devoir - <em>rendu</em></p>
+      <h2>Rendre le devoir et le cahier de laboratoire</h2>
+      <div class="rule"></div>
+      <ul class="tl">
+        <li><span class="year">01</span><span><span class="what">Préparer le devoir et le cahier de laboratoire</span><span class="where">Le playbook et le DRP en un PDF, et le cahier de chaque membre du groupe en PDF</span></span></li>
+        <li><span class="year">02</span><span><span class="what">Les déposer sur <a href="https://www.swisstransfer.com/" target="_blank" rel="noopener noreferrer"><code>https://www.swisstransfer.com/</code></a></span><span class="where">Envoi par lien, sans compte</span></span></li>
+        <li><span class="year">03</span><span><span class="what">Envoyer un e-mail à <code>vincent.duvanel@he-arc.ch</code></span><span class="where">Avec le lien SwissTransfer et les membres du groupe</span></span></li>
+      </ul>
+      <aside class="notes">
+        <p>Un seul envoi par binôme, avec le devoir et le cahier de laboratoire de chacun. Une seule note pour le groupe : 90 % devoir, 10 % cahiers de laboratoire, lus ensemble.</p>
+        <p>SwissTransfer : service gratuit, hébergé en Suisse, sans compte. Choisir l'envoi par lien, puis coller ce lien dans l'e-mail, avec les noms des membres du groupe.</p>
+      </aside>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/plugin/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6/dist/plugin/highlight.js"></script>
+<script>
+  // Vue présentateur : heure au format 24 h (le plugin de notes impose le format anglais 12 h).
+  (function () {
+    var open = window.open;
+    window.open = function (url, name) {
+      var w = open.apply(this, arguments);
+      if (w && name === 'reveal.js - Notes') {
+        var toTime = w.Date.prototype.toLocaleTimeString;
+        w.Date.prototype.toLocaleTimeString = function () {
+          return toTime.call(this, 'fr-CH', { hour: '2-digit', minute: '2-digit' });
+        };
+        // La vue présentateur n'a pas le CSS du deck : styles du code des notes.
+        var css = setInterval(function () {
+          if (w.closed) return clearInterval(css);
+          var d = w.document;
+          if (!d.querySelector('.speaker-controls-notes') || d.getElementById('notes-code')) return;
+          var s = d.createElement('style');
+          s.id = 'notes-code';
+          s.textContent = '.speaker-controls-notes code { background: rgba(127,127,127,0.18); padding: 0 0.3em; border-radius: 4px; overflow-wrap: anywhere; word-break: break-word; }'
+            + ' .speaker-controls-notes pre { white-space: pre-wrap; overflow-wrap: anywhere; background: rgba(127,127,127,0.18); padding: 0.5em 0.8em; }'
+            + ' .speaker-controls-notes pre code { background: none; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; }';
+          d.head.appendChild(s);
+          clearInterval(css);
+        }, 200);
+      }
+      return w;
+    };
+  })();
+</script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    pdfSeparateFragments: false,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    width: 1280,
+    height: 720,
+    margin: 0.06,
+    plugins: [RevealNotes, RevealHighlight]
+  });
+</script>
+</body>
+</html>

@@ -16,6 +16,9 @@
   - Confronter trois constats à CVSS 4.0 et en nommer les limites.
 ]
 
+Lecture plus agréable :
+#link("https://devyatsu.github.io/Cahier-De-Laboratoire/seance-08.html")
+
 === Métiers pertinents
 
 - *Auditeur / pentester (purple team) :* mène la revue d'architecture, rédige
@@ -32,46 +35,28 @@
 
 === Déroulement
 
-- Consigne : travail individuel, un PDF au format d'un rapport d'audit (synthèse,
-  périmètre et méthode, tableau des constats, fiches), à rendre le 4.12.2026 à
-  8 h 30, plus le cahier de laboratoire.
-- Contexte : une application interne qui traite des données personnelles ;
-  GitLab → Nexus → IBM DevOps Deploy → agent sur une VM ; un seul
-  `docker compose` pour l'application et la supervision ; nginx, WAF, Reverse
-  proxy / IAM ; cluster SQL géré par une autre équipe.
+- Consigne : travail individuel, un PDF au format d'un rapport d'audit, à
+  rendre le 4.12.2026 à 8 h 30, plus le cahier de laboratoire.
+- Contexte : application interne avec données personnelles ; GitLab → Nexus →
+  IBM DevOps Deploy → agent sur une VM ; un seul `docker compose` pour
+  l'application et la supervision ; nginx, WAF, Reverse proxy / IAM ; cluster
+  SQL géré par une autre équipe.
 - Méthode : les quatre questions du Threat Modeling Manifesto, STRIDE sur chaque
-  composant et chaque flèche, LINDDUN pour les données personnelles,
-  ATT&CK pour rendre les scénarios réalistes. Frontières de confiance
-  examinées : Internet → WAF, Reverse proxy / IAM → Load balancer, WAF → nginx,
-  chaîne CI/CD → VM, Application → WAF, VM → Cluster SQL.
-- Analyse sur le schéma seulement, sans test technique : un risque implicite est
-  une question au client, et sa gravité suppose une mauvaise réponse.
-- 14 constats (C1 à C14), dont 12 avec une question au client. Gravité : 8
-  élevées, 6 moyennes, aucune critique. Règle écrite dans le rapport : élevée ×
-  élevé = critique ; moyenne × élevé ou élevée × moyen = élevée ; etc.
-- Constat le plus marquant (C2) : la supervision passe par le même nginx que
-  l'Application, et la liste blanche IP de l'équipe IT contourne le
-  Reverse proxy / IAM. Un `Host` forgé suffirait à atteindre l'Application sans
-  authentification.
-- Autres constats clés : pas de MFA garanti (C1), self-merge possible vers la
-  production (C4), images sans signature (C5), secrets non protégés (C7),
-  conteneurs en root et réseau unique (C8), VM unique donc SPOF (C9).
-- Bien fait (6 éléments) : authentification centralisée, WAF sur les flux
-  sortants, Nexus comme point d'entrée unique des images, séparation merge /
-  déploiement, supervision non ouverte à tout Internet, cluster SQL hors de la
-  VM.
-- Top 5 retenu : C2, C4, C1, C8, C7. Les trois premiers sont de simples
-  réglages (nginx, GitLab, IAM), d'où leur rang.
-- CVSS 4.0 sur C2 (9.1, critique), C4 (9.4, critique) et C9 (8.7, élevée). Le
-  désaccord porte sur C2 : CVSS dit critique, ma matrice dit élevée, car la
-  faille n'existe que si nginx et l'Application sont tous deux mal configurés.
-  Limite de CVSS : C9 (panne de la VM unique) n'a ni vecteur ni attaquant.
-- Corrections après relecture : C8 passé de « visible » à « implicite » (le
-  schéma ne montre ni socket Docker monté, ni conteneurs en root) ; question au
-  client et risque si la réponse est non ajoutés aux fiches ; en-têtes de
-  colonnes qui débordaient ; commentaires de remédiation et de CVSS raccourcis.
-- Choix de mise en forme : cinq fiches détaillées pour les constats
-  prioritaires, les neuf autres restent dans le tableau.
+  composant et chaque flèche, LINDDUN pour les données personnelles, ATT&CK pour
+  les scénarios. Analyse sur le schéma, sans test technique : un risque
+  implicite est une question au client.
+- 14 constats (C1 à C14), dont 12 avec une question au client : 8 élevés, 6
+  moyens, aucun critique. Le plus marquant, C2 : la supervision passe par le même
+  nginx que l'Application, et un `Host` forgé suffirait à contourner le
+  Reverse proxy / IAM.
+- Top 5 : C2, C4, C1, C8, C7. Les trois premiers sont de simples réglages, d'où
+  leur rang.
+- CVSS 4.0 sur C2 (9.1), C4 (9.4) et C9 (8.7). Désaccord sur C2 : CVSS dit
+  critique, ma matrice dit élevée, car la faille suppose nginx et l'Application
+  tous deux mal configurés. Limite : C9 (panne de la VM unique) n'a ni vecteur
+  ni attaquant.
+- Corrections après relecture : C8 passé de « visible » à « implicite », question
+  au client ajoutée aux fiches, en-têtes de colonnes et commentaires raccourcis.
 
 === Usage de l'IA
 
@@ -106,7 +91,7 @@
 
 === Résultats
 
-Rapport d'audit rendu en PDF (`pratique/3275-1-conception-et-operation-de-la-securite/06_Prevention/rendu/rendu-purple-team.pdf`, 7 pages). Mesures retenues pour les cinq priorités :
+Rapport d'audit rendu en PDF (`pratique/purple-team/rendu/rendu-purple-team.pdf`, 7 pages). Mesures retenues pour les cinq priorités :
 
 #table(
   columns: (auto, 4.6cm, 1fr, auto),

@@ -52,23 +52,23 @@ jobs:
           from scripts.assemble_site import audit_built_page
 
           report = audit_built_page(build_site.build_fragment()[1])
-          assert report.svg_count == 15, report
+          assert report.svg_count == 16, report
           assert report.session_svg_counts.get('seance-02') == 4, report
           assert report.placeholder_count == 0, report
-          print('Pre-assembly audit: 15 SVG, 4 images séance 02, 0 placeholder')
+          print('Pre-assembly audit: 16 SVG, 4 images séance 02, 0 placeholder')
           PY
           python3 -B -m scripts.assemble_site --out public
           python3 scripts/export_figures.py --outdir public/assets/figs --workdir /tmp/diagram-wrappers
-          test "$(find public/assets/figs -maxdepth 1 -type f -name '*.svg' | wc -l | tr -d ' ')" = "15"
+          test "$(find public/assets/figs -maxdepth 1 -type f -name '*.svg' | wc -l | tr -d ' ')" = "16"
           python3 -B - <<'PY'
           from pathlib import Path
           from scripts.assemble_site import audit_pages
 
           report = audit_pages(Path('public'))
-          assert report.svg_count == 15, report
+          assert report.svg_count == 16, report
           assert report.session_svg_counts.get('seance-02') == 4, report
           assert report.placeholder_count == 0, report
-          print('Final artifact audit: 15 SVG, 4 images séance 02, 0 placeholder')
+          print('Final artifact audit: 16 SVG, 4 images séance 02, 0 placeholder')
           PY
           ls -lh public/
 

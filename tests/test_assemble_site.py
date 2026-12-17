@@ -11,15 +11,15 @@ from scripts import assemble_site, build_site
 class PreAssemblyAuditTest(unittest.TestCase):
     """The real build fragment must already carry every rendered diagram."""
 
-    def test_real_fragment_reports_fifteen_svgs_four_seance_02_images(self) -> None:
+    def test_real_fragment_reports_sixteen_svgs_four_seance_02_images(self) -> None:
         _, fragment = build_site.build_fragment()
 
         report = assemble_site.audit_built_page(fragment)
 
-        self.assertEqual(report.svg_count, 15)
+        self.assertEqual(report.svg_count, 16)
         self.assertEqual(report.session_svg_counts.get("seance-02"), 4)
         self.assertEqual(report.placeholder_count, 0)
-        self.assertIn("svg_count=15", repr(report))
+        self.assertIn("svg_count=16", repr(report))
 
 
 class AssembledPageAuditTest(unittest.TestCase):
@@ -51,7 +51,7 @@ class AssembledPageAuditTest(unittest.TestCase):
 
             report = assemble_site.audit_pages(root)
 
-        self.assertEqual(report.svg_count, 15)
+        self.assertEqual(report.svg_count, 16)
         self.assertEqual(report.session_svg_counts.get("seance-02"), 4)
         self.assertEqual(report.placeholder_count, 0)
 
@@ -112,7 +112,7 @@ class MissingReferenceTest(unittest.TestCase):
 
             report = assemble_site.audit_built_page(fragment)
 
-        self.assertEqual(report.svg_count, 15)
+        self.assertEqual(report.svg_count, 16)
 
 
 class PlaceholderCountTest(unittest.TestCase):
@@ -132,7 +132,7 @@ class PlaceholderCountTest(unittest.TestCase):
         report = assemble_site.audit_built_page(injected)
 
         self.assertEqual(report.placeholder_count, 1)
-        self.assertEqual(report.svg_count, 15)
+        self.assertEqual(report.svg_count, 16)
         self.assertEqual(report.session_svg_counts.get("seance-02"), 4)
         self.assertIn("placeholder_count=1", repr(report))
 
@@ -181,7 +181,7 @@ class SessionKeyTest(unittest.TestCase):
 
         report = assemble_site.audit_built_page(page)
 
-        self.assertEqual(report.svg_count, 16)
+        self.assertEqual(report.svg_count, 17)
         self.assertNotIn("contexte", report.session_svg_counts)
         self.assertEqual(report.session_svg_counts.get("seance-02"), 4)
 
@@ -193,7 +193,7 @@ class SessionKeyTest(unittest.TestCase):
         sessions = {p.name for p in (build_site.ROOT / "seances").glob("seance-*")
                     if (p / "index.typ").is_file()}
         self.assertEqual(set(counts), sessions)
-        self.assertEqual(sum(counts.values()), 15)
+        self.assertEqual(sum(counts.values()), 16)
 
 
 if __name__ == "__main__":

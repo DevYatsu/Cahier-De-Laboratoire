@@ -6,8 +6,8 @@
 = Vocabulaire
 
 Vocabulaire commun à toutes les interventions spéciales et aux apprentissages
-divers. Source : PL1 et PL2 (Pascal Linder 1 et 2), VD (Vincent David), FR1
-(Fabienne Roth 1).
+divers. Source : PL1 et PL2 (Pascal Linder 1 et 2), VD (Vincent David), FR1 et
+FR2 (Fabienne Roth 1 et 2).
 
 == Organismes et rôles
 
@@ -32,6 +32,20 @@ divers. Source : PL1 et PL2 (Pascal Linder 1 et 2), VD (Vincent David), FR1
   [Computer Incident Response Team : mène l'investigation approfondie et le
     rétablissement. FR1.],
   [Prend le relais du SOC pour les incidents lourds.],
+  [CISO],
+  [Chief Information Security Officer : responsable de la sécurité de
+    l'information, équivalent du RSSI. FR2.],
+  [Interlocuteur à convaincre avec des faits et des métriques (MTTD, MTTR).],
+  [NIST],
+  [National Institute of Standards and Technology : organisme américain de
+    normalisation. FR2.],
+  [Publie le CSF 2.0 (séance 01) et le SP 800-61 sur la réponse aux
+    incidents.],
+  [Bug bounty],
+  [Programme qui rémunère des chercheurs externes pour les vulnérabilités
+    trouvées, selon validité, impact et criticité. FR2.],
+  [Complète le pentest. Plateformes HackerOne, YesWeHack, Bugcrowd. Repose
+    sur le scope et la divulgation coordonnée.],
   [EPT],
   [Équivalent plein temps : 1 EPT correspond à un poste à 100 % ou à deux
     postes à 50 %. PL1.],
@@ -78,6 +92,19 @@ divers. Source : PL1 et PL2 (Pascal Linder 1 et 2), VD (Vincent David), FR1
   [Noyautage],
   [Introduire une personne dans une organisation pour la désorganiser. FR1.],
   [Menace interne.],
+  [IA offensive],
+  [Usage de l'IA par l'attaquant : reconnaissance, phishing ciblé, code
+    malveillant, passage à l'échelle, adaptation. FR2.],
+  [Accélère des méthodes existantes. Contrée par la vérification par canal
+    indépendant et la détection des comportements.],
+  [Document à macros],
+  [Document Office qui contient du code exécutable, par exemple `.docm`. FR2.],
+  [Accès initial typique par phishing. Explique l'alerte « Word lance
+    PowerShell ».],
+  [Persistance],
+  [Mécanisme qui permet à l'attaquant de survivre à un redémarrage ou à un
+    changement de mot de passe. FR2.],
+  [À éliminer pendant l'étape Répondre du NIST SP 800-61.],
 )
 
 == Concepts de défense
@@ -124,7 +151,62 @@ divers. Source : PL1 et PL2 (Pascal Linder 1 et 2), VD (Vincent David), FR1
   [Cadre de l'amélioration continue de la HE-Arc. Base d'ISO 27001.],
   [Pentest],
   [Test d'intrusion : attaque autorisée pour trouver les failles. PL2.],
-  [Étape Check du PDCA.],
+  [Étape Check du PDCA. Approches black, grey et white box selon
+    l'information fournie, puis re-test des corrections, FR2.],
+  [NIST SP 800-61 rév. 3],
+  [Guide de réponse aux incidents (2025) : Détecter, Répondre, Rétablir. FR2.],
+  [Aligné sur les fonctions du NIST CSF 2.0. Rétablir rejoint le DRP.],
+  [Vrai / faux positif],
+  [Alerte qui correspond à une attaque réelle / alerte déclenchée par une
+    activité légitime. FR2.],
+  [Les faux positifs nourrissent l'alert fatigue.],
+  [Alert fatigue],
+  [Saturation des analystes face à un flux d'alertes trop grand pour être
+    traité. FR2.],
+  [Réduite par le tuning des règles, la corrélation, l'enrichissement et la
+    priorisation par le risque.],
+  [IOC],
+  [Indicator of Compromise : trace technique d'une compromission connue
+    (hash, IP, domaine). FR1, FR2.],
+  [Bas de la Pyramid of Pain, facile à changer pour l'attaquant. Opposé aux
+    TTP.],
+  [Révocation de sessions],
+  [Invalider les sessions et jetons d'authentification en cours, et
+    renouveler les secrets. FR2.],
+  [Réponse à un vol d'identité : changer le mot de passe ne coupe pas une
+    session déjà ouverte.],
+  [MTTD],
+  [Mean Time To Detect : délai moyen entre le début de l'activité malveillante
+    et sa détection. FR2.],
+  [Mesure du dwell time. Réduit par la visibilité et les règles.],
+  [MTTR],
+  [Mean Time To Respond : délai moyen entre la détection et la première action
+    de réponse effective. FR2.],
+  [Réduit par les playbooks, le SOAR et une gouvernance qui fixe l'autorité
+    du SOC.],
+  [Gouvernance du SOC],
+  [Cadre qui fixe priorités, responsabilités, autorité et objectifs du SOC.
+    FR2.],
+  [Décide quelles actions le SOAR exécute sans validation humaine.],
+  [Surface d'attaque],
+  [Ensemble des actifs, points d'entrée et sources d'exposition. FR2.],
+  [Réduite en supprimant les services inutiles et en limitant les accès.
+    Activité 7, séance 01.],
+  [Gestion des vulnérabilités],
+  [Boucle continue : inventorier, détecter, prioriser, traiter, vérifier.
+    FR2.],
+  [Priorise avec le CVSS, l'exposition et l'exploitation réelle.],
+  [CVSS],
+  [Common Vulnerability Scoring System : score de sévérité technique de 0 à
+    10. FR2.],
+  [Ne mesure pas le risque métier, qui dépend aussi du contexte.],
+  [Scope / règles d'engagement],
+  [Périmètre autorisé et conditions d'un test de sécurité. FR2.],
+  [Cadre légal du pentest et du bug bounty.],
+  [Divulgation coordonnée],
+  [Signaler une vulnérabilité à l'éditeur et attendre le correctif avant de la
+    publier. FR2.],
+  [Attendue dans un bug bounty.],
 )
 
 == Outils et technologies
@@ -135,19 +217,29 @@ divers. Source : PL1 et PL2 (Pascal Linder 1 et 2), VD (Vincent David), FR1
   [SIEM],
   [Security Information and Event Management : centralise et corrèle les
     journaux. PL2, FR1.],
-  [Outil central du SOC. Alimenté par EDR, VPN, Entra ID.],
+  [Outil central du SOC. Alimenté par EDR, NDR, VPN, Entra ID. Complété par
+    un data lake, FR2.],
   [EDR],
   [Endpoint Detection and Response : détection et réponse sur les postes et
     serveurs. PL1, PL2.],
-  [Étendu en XDR. Source de journaux du SIEM.],
+  [Étendu en XDR. Source de journaux du SIEM. Pendant réseau : NDR, FR2.],
   [XDR],
   [Extended Detection and Response : EDR étendu, qui corrèle postes, réseau,
     identités et cloud. PL2, FR1.],
   [Généralise l'EDR. Proche du SIEM.],
+  [NDR],
+  [Network Detection and Response : détection et réponse à partir du trafic
+    réseau. FR2.],
+  [Pendant réseau de l'EDR. Agrégé par le XDR.],
+  [Data lake],
+  [Stockage centralisé de grands volumes de données brutes, dont la
+    télémétrie de sécurité. FR2.],
+  [Complète ou remplace le SIEM pour la conservation longue.],
   [SOAR],
   [Security Orchestration, Automation and Response : automatise les réponses
     répétitives. FR1.],
-  [Exécute les playbooks. Réduit le temps de réponse.],
+  [Exécute les playbooks, automatiquement ou avec validation humaine, FR2.
+    Réduit le MTTR.],
   [PIM],
   [Privileged Identity Management : accès à privilèges temporaires et validés.
     PL2.],

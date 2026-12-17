@@ -36,4 +36,5 @@
 #include "seances/seance-06/index.typ"
 #include "seances/seance-07/index.typ"
 #include "seances/seance-08/index.typ"
+#include "seances/seance-09/index.typ"
 #include "vocabulaire.typ"

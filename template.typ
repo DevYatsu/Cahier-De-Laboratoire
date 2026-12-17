@@ -45,7 +45,12 @@
   show: make-glossary
   show raw: set text(font: ("DejaVu Sans Mono", "DejaVu Sans"))
   show math.equation: set text(font: fonts)
-  set heading(numbering: config.titres.numbering)
+  // Numérotation plafonnée aux niveaux 1-2 (séances et travaux), alignée sur le sommaire.
+  set heading(
+    numbering: (..nums) => if nums.pos().len() <= config.titres.numbering-max-level {
+      numbering(config.titres.numbering, ..nums)
+    },
+  )
   show heading: set text(font: config.titres.font)
   show heading.where(level: 1): it => block(spacing: 1.2em)[
     #v(0.4em)
@@ -66,6 +71,11 @@
     weight: "bold",
     size: config.titres.niveau3-size,
     fill: _c.gris-titre-n3,
+  )
+  show heading.where(level: 4): set text(
+    weight: "bold",
+    size: config.titres.niveau4-size,
+    fill: _c.sous-titre,
   )
   set par(justify: true)
   set table(

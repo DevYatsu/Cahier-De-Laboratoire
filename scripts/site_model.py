@@ -27,7 +27,7 @@ SEANCES_DIR = build_site.SEANCES_DIR
 
 HEADING_RE = re.compile(
     r'<h([1-6]) id="([^"]+)" data-seance="[^"]*">'
-    r'<span class="num">([^<]*)</span> (.*?) <a class="ancre"[^>]*>¶</a></h\1>',
+    r'(?:<span class="num">([^<]*)</span> )?(.*?) <a class="ancre"[^>]*>¶</a></h\1>',
     re.DOTALL,
 )
 TAG_RE = re.compile(r"<[^>]+>")
@@ -199,7 +199,7 @@ class Document:
 
 def headings_in(fragment: str) -> list[tuple[re.Match[str], Heading]]:
     return [
-        (m, Heading(int(m.group(1)), m.group(2), m.group(3), m.group(4)))
+        (m, Heading(int(m.group(1)), m.group(2), m.group(3) or "", m.group(4)))
         for m in HEADING_RE.finditer(fragment)
     ]
 

@@ -30,8 +30,10 @@
   titres: (
     font: ("DejaVu Sans",),
     numbering: "1.",
+    numbering-max-level: 2,
     niveau2-size: 13pt,
     niveau3-size: 11.5pt,
+    niveau4-size: 11pt,
   ),
   tableau: (
     stroke: 0.6pt,

@@ -155,6 +155,13 @@ FIGURE_SVGS: dict[str, list[FigureSvg]] = {
             None,
         ),
     ],
+    "01-intervention-fabienne-roth-2.typ": [
+        (
+            "vulns-boucle",
+            "Boucle de gestion des vulnérabilités : inventorier, détecter, prioriser, traiter, vérifier",
+            None,
+        ),
+    ],
     "13-synthese-seance.typ": [
         (
             "synthese-reperes",
@@ -290,16 +297,18 @@ def unique_slug(text: str) -> str:
     return base if count == 0 else f"{base}-{count + 1}"
 
 
-# Typst auto-numbers headings ("1.", "1.1.", "1.1.1.", "1.1.1.1.") via
-# config.typ. The site must reproduce the same sequence while walking headings
-# in order. The counter list grows to whatever depth the sources use.
+# Typst auto-numbers headings up to HEADING_NUMBERING_MAX_LEVEL ("1.", "1.1.")
+# via config.typ; deeper levels (h3, h4...) stay unnumbered.
+HEADING_NUMBERING_MAX_LEVEL = 2
 _HEADING_COUNTERS: list[int] = []
 _CURRENT_SOURCE: Path = ROOT / "main.typ"
 
 
 def next_heading_number(level: int) -> str:
-    """Increment the hierarchical counter and return e.g. ``1.2.1.``."""
+    """Increment the hierarchical counter and return e.g. ``1.2.`` (empty above level 2)."""
     level = max(level, 1)
+    if level > HEADING_NUMBERING_MAX_LEVEL:
+        return ""
     while len(_HEADING_COUNTERS) < level:
         _HEADING_COUNTERS.append(0)
     _HEADING_COUNTERS[level - 1] += 1
@@ -718,11 +727,11 @@ def render_blocks(raw_lines: list[str]) -> str:
             level = len(m.group(1))
             text = m.group(2)
             hid = unique_slug(re.sub(r"\*", "", text))
-            # Typst numbering: level N gets "1.", "1.2.", "1.2.3.", "1.2.3.1.".
+            # Typst numbering: levels 1-2 get "1.", "1.2."; deeper levels stay unnumbered.
             num = next_heading_number(level)
             key = source_seance_key(source)
-            title_html = (f'<span class="num">{num}</span> '
-                          f'{inline_markup(text)}')
+            num_html = f'<span class="num">{num}</span> ' if num else ""
+            title_html = f'{num_html}{inline_markup(text)}'
             tag = f"h{level}"
             out.append(
                 f'<{tag} id="{hid}" data-seance="{html.escape(key, quote=True)}">'

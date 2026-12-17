@@ -445,7 +445,7 @@ def page_index(doc: Document, meta: Meta, total_heures: float | None,
         '<div class="guide-bloc"><h3>Organisation</h3>'
         '<p>Une page par séance, dans l’ordre chronologique. Chaque séance s’ouvre sur ses '
         'objectifs et la liste de ses entrées (exercices, activités, travail personnel, synthèse).</p>'
-        '<p>La numérotation (<span class="folio">2.3</span>, <span class="folio">2.3.1</span>…) '
+        '<p>La numérotation (<span class="folio">2.</span>, <span class="folio">2.3</span>…) '
         'est identique à celle de la <a href="cahier.pdf" target="_blank" rel="noopener">version PDF</a> : '
         'un renvoi fonctionne dans les deux supports.</p></div>'
         f'<div class="guide-bloc"><h3>Structure d’une entrée</h3><ol class="guide-rubriques">{guide}</ol></div>'
@@ -650,8 +650,9 @@ def search_index(doc: Document) -> list[dict[str, str]]:
                 preamble[match.end():] if match else preamble)
             for heading, body in sections:
                 match = HEADING_RE.match(body)
+                title = f"{folio(heading.num)} {heading.title}" if heading.num else heading.title
                 add(f"{seance.slug}#{heading.id}",
-                    f"{folio(heading.num)} {heading.title}",
+                    title,
                     f"{ctx} · {entree.heading.title}",
                     body[match.end():] if match else body)
     return records

@@ -245,11 +245,11 @@ class SessionDiagramMarkupTest(unittest.TestCase):
         )
         self.assertNotIn('class="typst-only"', body)
 
-    def test_registered_diagrams_render_15_unique_svgs_without_fallbacks(self) -> None:
+    def test_registered_diagrams_render_16_unique_svgs_without_fallbacks(self) -> None:
         _, fragment = build_site.build_fragment()
         svg_sources = re.findall(r'<img src="(assets/figs/[^"]+\.svg)"', fragment)
-        self.assertEqual(len(svg_sources), 15)
-        self.assertEqual(len(set(svg_sources)), 15)
+        self.assertEqual(len(svg_sources), 16)
+        self.assertEqual(len(set(svg_sources)), 16)
         self.assertNotIn('class="typst-only"', fragment)
 
 
@@ -258,7 +258,7 @@ class FigureJobsTest(unittest.TestCase):
     def test_registry_pairs_all_source_occurrences(self) -> None:
         jobs = export_figures.figure_jobs()
 
-        self.assertEqual(len(jobs), 15)
+        self.assertEqual(len(jobs), 16)
         self.assertEqual(
             {
                 source: sum(job.source.name == source for job in jobs)
@@ -278,6 +278,7 @@ class FigureJobsTest(unittest.TestCase):
                 "13-synthese-seance.typ": 1,
                 "02-les-menaces.typ": 3,
                 "03-sensibilisation-zones-ombres.typ": 1,
+                "01-intervention-fabienne-roth-2.typ": 1,
             },
         )
 
@@ -333,6 +334,27 @@ class RenderListTest(unittest.TestCase):
             re.sub(r"\s+", "", html),
             "<ul><li>A<ol><li>B</li><li>C</li></ol></li><li>D</li></ul>",
         )
+
+
+class HeadingNumberingTest(unittest.TestCase):
+    def setUp(self) -> None:
+        build_site._HEADING_COUNTERS.clear()
+        build_site._SLUG_COUNTS.clear()
+
+    def test_only_levels_one_and_two_are_numbered(self) -> None:
+        html = build_site.render_blocks([
+            "= Séance",
+            "== Activité",
+            "=== Déroulement",
+            "==== Détail",
+        ])
+
+        self.assertIn('<span class="num">1.</span> Séance', html)
+        self.assertIn('<span class="num">1.1.</span> Activité', html)
+        self.assertNotIn("1.1.1.", html)
+        self.assertNotIn("1.1.1.1.", html)
+        self.assertIn('>Déroulement <a class="ancre"', html)
+        self.assertIn('>Détail <a class="ancre"', html)
 
 
 if __name__ == "__main__":

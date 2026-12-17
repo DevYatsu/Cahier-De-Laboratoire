@@ -382,7 +382,8 @@ main:focus { outline: none; }
   }
 }
 .page-suivi .rail, .page-rapport .rail, .page-404 .rail { display: none; }
-.page-suivi main { max-width: 1180px; }
+.page-suivi main, .page-vocabulaire main { max-width: 1180px; }
+.page-vocabulaire .prose { max-width: none; }
 
 /* Sommaire : papier millimétré */
 .sidebar {

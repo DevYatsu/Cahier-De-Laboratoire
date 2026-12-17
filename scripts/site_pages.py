@@ -495,7 +495,6 @@ def legacy_anchor_map(doc: Document) -> str:
 
 
 def page_suivi(doc: Document, meta: Meta) -> str:
-    entrees = doc.entrees
     head = "".join(f'<th scope="col" class="col-rubrique">{esc(label)}'
                    f'{"" if required else "<small>facultatif</small>"}</th>'
                    for _, label, required in RUBRIQUES)
@@ -540,8 +539,6 @@ def page_suivi(doc: Document, meta: Meta) -> str:
         '<p class="chapeau">État de chaque entrée du cahier selon les rubriques attendues. '
         'La grille est recalculée depuis les sources à chaque publication : une rubrique '
         'marquée « À compléter » ou absente y apparaît immédiatement.</p></header>',
-        '<ul class="chiffres" aria-label="Synthèse">'
-        f'<li><b>{len(entrees)}</b><span>entrées</span></li></ul>',
         '<ul class="legende legende-ligne"><li><span class="cellule-ok legende-pastille">✓</span> rédigée</li>'
         '<li><span class="cellule-todo legende-pastille">…</span> à compléter</li>'
         '<li><span class="cellule-absent legende-pastille">-</span> absente</li></ul>',
@@ -581,7 +578,7 @@ def page_usage_ia(doc: Document, meta: Meta) -> str:
         '<h1>Usage de l’IA</h1></header>'
         '<div class="prose">'
         '<p>Ce site web a été entièrement créé à l’aide de l’intelligence artificielle.</p>'
-        '<p>Pour le contenu du cahier, l’IA est utilisée exclusivement pour reformuler et mettre en '
+        '<p>Pour le contenu du cahier, l’IA est utilisée pour reformuler et mettre en '
         'forme les activités, ainsi que pour rédiger les messages de commit.</p></div>'
     )
     return render_layout(

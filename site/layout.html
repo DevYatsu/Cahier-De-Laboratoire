@@ -62,6 +62,7 @@ document.documentElement.dataset.theme=t;}catch(e){}
   <form method="dialog" class="recherche-champ" role="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input type="search" id="recherche-input" autocomplete="off" spellcheck="false"
+      role="combobox" aria-autocomplete="list" aria-expanded="false"
       placeholder="Chercher une notion, une norme, une activité…" aria-label="Termes recherchés"
       aria-controls="recherche-resultats" aria-describedby="recherche-etat">
     <button type="submit" class="touche" aria-label="Fermer la recherche">Échap</button>

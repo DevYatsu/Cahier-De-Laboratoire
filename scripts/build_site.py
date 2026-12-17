@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import html
 import re
+import struct
 import textwrap
 import unicodedata
 from pathlib import Path
@@ -186,6 +187,77 @@ FIGURE_SVGS: dict[str, list[FigureSvg]] = {
         ),
     ],
 }
+_SVG_VIEWBOX_RE = re.compile(
+    r'viewBox\s*=\s*"[^"]*?([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)"'
+)
+
+
+def _image_dimensions(path: Path) -> tuple[int, int] | None:
+    """Read intrinsic (width, height) from SVG, PNG, JPEG or WebP without external deps."""
+    if not path.is_file():
+        return None
+    try:
+        if path.suffix.lower() == ".svg":
+            head = path.read_text(encoding="utf-8", errors="ignore")[:1024]
+            m = _SVG_VIEWBOX_RE.search(head)
+            if m:
+                w, h = round(float(m.group(3))), round(float(m.group(4)))
+                return (w, h) if w > 0 and h > 0 else None
+            return None
+        data = path.read_bytes()
+    except OSError:
+        return None
+
+    # PNG
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        w, h = struct.unpack(">II", data[16:24])
+        return (w, h) if w > 0 and h > 0 else None
+
+    # JPEG
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        n = len(data)
+        while i + 4 <= n:
+            if data[i] != 0xFF:
+                break
+            while i < n and data[i] == 0xFF:
+                i += 1
+            if i >= n:
+                break
+            marker = data[i]
+            i += 1
+            if marker in (0xD8, 0xD9, 0x01) or 0xD0 <= marker <= 0xD7:
+                continue
+            if i + 2 > n:
+                break
+            seg_len = struct.unpack(">H", data[i:i + 2])[0]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+                          0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF) and i + 7 <= n:
+                h, w = struct.unpack(">HH", data[i + 3:i + 7])
+                return (w, h) if w > 0 and h > 0 else None
+            i += seg_len
+
+    # WebP (VP8 / VP8L / VP8X)
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP" and len(data) >= 30:
+        chunk = data[12:16]
+        if chunk == b"VP8X":
+            w = 1 + int.from_bytes(data[24:27], "little")
+            h = 1 + int.from_bytes(data[27:30], "little")
+            return (w, h)
+        if chunk == b"VP8 " and len(data) >= 30:
+            w, h = struct.unpack("<HH", data[26:30])
+            return (w & 0x3FFF, h & 0x3FFF)
+        if chunk == b"VP8L" and len(data) >= 25:
+            bits = struct.unpack("<I", data[21:25])[0]
+            return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+    return None
+
+
+def _dim_attrs(path: Path) -> str:
+    dims = _image_dimensions(path)
+    return f' width="{dims[0]}" height="{dims[1]}"' if dims else ""
+
+
 def figure_svg(source: Path, occurrence: int) -> str | None:
     """Render one registered diagram occurrence as a lazy HTML figure."""
     entries = FIGURE_SVGS.get(source.name)
@@ -193,7 +265,8 @@ def figure_svg(source: Path, occurrence: int) -> str | None:
         return None
     stem, alt, caption = entries[occurrence]
     src = html.escape(f"assets/figs/{stem}.svg", quote=True)
-    img = f'<img src="{src}" alt="{html.escape(alt, quote=True)}" loading="lazy">'
+    dims = _dim_attrs(ROOT / "public" / "assets" / "figs" / f"{stem}.svg")
+    img = f'<img src="{src}" alt="{html.escape(alt, quote=True)}"{dims} loading="lazy" decoding="async">'
     if caption:
         return f"<figure>{img}<figcaption>{inline_markup(caption)}</figcaption></figure>"
     return f"<figure>{img}</figure>"
@@ -434,7 +507,8 @@ def parse_image(block: str, source: Path) -> str:
         cap_text = " ".join(cap.group(1).split())
         caption_html = f"<figcaption>{inline_markup(cap_text)}</figcaption>"
         alt = html.escape(re.sub(r"[*`]", "", cap_text), quote=True)
-    img = f'<img src="{src}" alt="{alt}" loading="lazy">'
+    dims = _dim_attrs((source.parent / m.group(1)).resolve())
+    img = f'<img src="{src}" alt="{alt}"{dims} loading="lazy" decoding="async">'
     if caption_html:
         return f"<figure>{img}{caption_html}</figure>"
     return f"<figure>{img}</figure>"
@@ -606,6 +680,12 @@ def render_blocks(raw_lines: list[str]) -> str:
             flush_list()
             block, i = balanced_block(lines, i, "(", ")")
             out.append(figure_svg(source) or typst_placeholder(source))
+            continue
+
+        # Inline #link(...) starting a line belongs to the current paragraph.
+        if stripped.startswith("#link("):
+            para.append(stripped)
+            i += 1
             continue
 
         if stripped.startswith("#"):

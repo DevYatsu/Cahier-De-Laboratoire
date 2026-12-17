@@ -375,13 +375,13 @@ main {
 }
 main:focus { outline: none; }
 @media (min-width: 961px) {
-  .page-suivi .shell, .page-rapport .shell, .page-404 .shell {
+  .page-suivi .shell, .page-rapport .shell, .page-vocabulaire .shell, .page-404 .shell {
     grid-template-columns: var(--sidebar) minmax(0, 1fr);
   }
 }
-.page-suivi .rail, .page-rapport .rail, .page-404 .rail { display: none; }
-.page-suivi main, .page-vocabulaire main { max-width: 1180px; }
-.page-vocabulaire .prose { max-width: none; }
+.page-suivi .rail, .page-rapport .rail, .page-vocabulaire .rail, .page-404 .rail { display: none; }
+.page-suivi main { max-width: 1180px; }
+.page-vocabulaire main, .page-vocabulaire .prose { max-width: none; }
 
 /* Sommaire : papier millimétré */
 .sidebar {

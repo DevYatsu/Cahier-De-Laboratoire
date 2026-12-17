@@ -593,8 +593,6 @@ def page_usage_ia(doc: Document, meta: Meta) -> str:
 
 def page_vocabulaire(doc: Document, meta: Meta) -> str:
     body = strip_h1(doc.vocabulaire_html)
-    # One rail entry per thematic table (the h2 sections of vocabulaire.typ).
-    sections = [(h.id, h.title) for h, _ in split_on_level(body, 2)[1]]
     main = (
         fil(("index.html", "Accueil"), (None, "Vocabulaire"))
         + '<header class="page-tete"><p class="surtitre"><span class="tampon">Glossaire</span></p>'
@@ -608,7 +606,6 @@ def page_vocabulaire(doc: Document, meta: Meta) -> str:
         page_class="page-vocabulaire",
         sidebar_html=sidebar(doc, "vocabulaire"),
         main=main,
-        rail=rail_simple(sections),
     )
 
 
